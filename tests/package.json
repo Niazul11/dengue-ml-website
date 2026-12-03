@@ -1,0 +1,8 @@
+{
+  "name": "dengue-ml-website-tests",
+  "private": true,
+  "description": "Accessibility engine used by tests/test_site.py",
+  "devDependencies": {
+    "axe-core": "^4.10.0"
+  }
+}

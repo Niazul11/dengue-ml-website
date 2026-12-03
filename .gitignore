@@ -1,0 +1,13 @@
+# test tooling
+tests/node_modules/
+__pycache__/
+*.pyc
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel/

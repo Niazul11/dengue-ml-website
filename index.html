@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dengue ML · Early dengue, from symptoms alone</title>
+<meta name="description" content="Machine learning that estimates the chance of dengue from answers patients can give: an open dataset of 1,018 responses, five models, honest evaluation and a symptom check that runs in your browser.">
+<meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563A8'/%3E%3Cpath d='M16 7c3.4 4.4 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C10.4 14.6 12.6 11.4 16 7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;500&display=swap">
+<script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
+<style>
+:root{--head:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--text:Inter,"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;--bn:"Hind Siliguri",Inter,sans-serif;--r:18px;--ease:cubic-bezier(.2,.7,.2,1)}
+[data-theme=light]{--bg:#F5F7FA;--surface:#FFFFFF;--sunk:#F0F3F7;--ink:#101A2E;--body:#435069;--muted:#5D697E;--line:#E3E8EF;--line2:#D2D9E3;
+  --blue:#2563A8;--blue-text:#1E5897;--blue-soft:#EAF1FA;--blue-line:#BFD3EC;--on-blue:#FFFFFF;--pos:#C2553A;--pos-text:#A2412A;--pos-soft:#FBEDE8;--grey:#C6CCD5;
+  --warn-bg:#FFF6EA;--warn-ink:#7A4100;--warn-line:#F2D5AA;--dots:#D5DCE6;--shadow:0 1px 2px rgba(16,26,46,.04),0 12px 32px -12px rgba(16,26,46,.12)}
+[data-theme=dark]{--bg:#0B1220;--surface:#121B2E;--sunk:#0F1728;--ink:#EDF2F9;--body:#B2BDCF;--muted:#93A0B4;--line:#202C46;--line2:#2B3956;
+  --blue:#5B97D9;--blue-text:#8DB8EA;--blue-soft:#17263F;--blue-line:#2E4A72;--on-blue:#0B1220;--pos:#DD7656;--pos-text:#F0A48B;--pos-soft:#2E1E1D;--grey:#3B4865;
+  --warn-bg:#251E13;--warn-ink:#F3CD95;--warn-line:#4F3C1F;--dots:#1C2741;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:var(--text);color:var(--body);background:var(--bg);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+h1,h2,h3{font-family:var(--head);color:var(--ink);line-height:1.15;letter-spacing:-.02em}
+a{color:var(--blue-text)}
+.bn{font-family:var(--bn);color:var(--muted);font-weight:400;font-size:.9em;margin-left:6px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;background:var(--blue);color:var(--on-blue);padding:10px 16px;border-radius:10px;z-index:60;font-weight:600}
+.skip:focus{top:12px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:3px;border-radius:10px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* page progress line */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;pointer-events:none}
+.progress i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 50%,var(--pos)) 70%,var(--pos));border-radius:0 3px 3px 0;box-shadow:0 0 10px color-mix(in srgb,var(--blue) 45%,transparent)}
+/* load-in */
+.rise{opacity:0;transform:translateY(16px);animation:rise .8s var(--ease) var(--d,0s) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+/* top bar (scrolls away) */
+.top{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;color:var(--ink);font-size:1.08rem;text-decoration:none}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .2s var(--ease),border-color .2s}
+.icon-btn:hover{transform:rotate(-12deg);border-color:var(--blue-line)}
+.icon-btn svg{width:18px;height:18px}
+[data-theme=light] .i-sun,[data-theme=dark] .i-moon{display:none}
+
+/* shared tab bar: floating pill, always visible */
+.tabs-wrap{position:sticky;top:14px;z-index:40;display:flex;justify-content:center;pointer-events:none;margin-top:-6px}
+.tabs{position:relative;pointer-events:auto;display:flex;gap:4px;padding:5px;list-style:none;background:var(--surface);border:1px solid var(--line2);border-radius:999px;box-shadow:0 1px 2px rgba(16,26,46,.05),0 10px 28px -10px rgba(16,26,46,.22);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:block;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid transparent;color:var(--body);font-weight:500;font-size:.93rem;text-decoration:none;transition:color .2s,background .2s,border-color .2s}
+.tabs a:hover{color:var(--ink)}
+.tabs li{position:relative;z-index:1}
+.tabs .ind{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:var(--blue-soft);border:1px solid var(--blue-line);transition:transform .45s var(--ease),width .45s var(--ease),opacity .25s;opacity:0;pointer-events:none}
+.tabs a[aria-current=true]{color:var(--blue-text);font-weight:600}
+.tabs .cta-tab{color:var(--on-blue);background:var(--blue);font-weight:600}
+.tabs .cta-tab:hover{color:var(--on-blue);background:var(--blue);filter:brightness(1.07)}
+.tabs .cta-tab[aria-current=true]{color:var(--on-blue);background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+
+/* sections */
+section{padding:112px 0 40px;scroll-margin-top:72px}
+.sec-head{display:grid;grid-template-columns:200px 1fr;gap:24px;margin-bottom:48px}
+@media(max-width:860px){.sec-head{grid-template-columns:1fr;gap:6px}}
+.idx{font-family:var(--head);font-weight:700;font-size:.85rem;color:var(--blue-text);letter-spacing:.06em;padding-top:12px}
+.idx span{color:var(--muted);font-weight:500;margin-left:8px;text-transform:uppercase;letter-spacing:.14em;font-size:.74rem}
+h2{font-size:clamp(1.9rem,3.6vw,2.7rem);margin-bottom:14px;max-width:760px}
+.lead{font-size:1.08rem;max-width:660px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* hero */
+.hero{position:relative;padding:76px 0 40px;scroll-margin-top:72px}
+.hero::before{content:"";position:absolute;inset:-160px 0 0 0;background-image:radial-gradient(var(--dots) 1.2px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(70% 60% at 50% 30%,#000 30%,transparent 75%);z-index:-1}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:60px;align-items:center}
+@media(max-width:960px){.hero-grid{grid-template-columns:1fr;gap:44px}}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:.84rem;font-weight:600;color:var(--ink);padding:6px 14px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);margin-bottom:26px}
+.kicker b{white-space:nowrap;background:var(--pos-soft);color:var(--pos-text);padding:3px 10px;border-radius:999px;font-size:.76rem;letter-spacing:.04em}
+.hero h1 .nw{white-space:nowrap}
+.hero h1{font-size:clamp(2rem,4.6vw,3.9rem);font-weight:800;letter-spacing:-.035em;margin-bottom:24px}
+@media(max-width:960px){.hero h1{font-size:clamp(1.9rem,8.2vw,3.7rem)}}
+.hero h1 .u{position:relative;white-space:nowrap;color:var(--blue-text)}
+.hero h1 .u svg{position:absolute;left:0;right:0;bottom:-.24em;width:100%;height:.3em;overflow:visible}
+.hero h1 .u path{stroke:var(--pos);stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s .4s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:999px;font-weight:600;font-size:.98rem;border:1px solid transparent;cursor:pointer;text-decoration:none;font-family:var(--text);transition:transform .2s var(--ease),box-shadow .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:17px;height:17px;transition:transform .2s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.btn-primary{background:var(--blue);color:var(--on-blue);box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line2)}
+.btn-sm{padding:9px 16px;font-size:.88rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.waffle{padding:26px}
+.waffle .wt{font-family:var(--head);font-weight:700;color:var(--ink);font-size:1.02rem}
+.waffle .ws{font-size:.86rem;color:var(--muted)}
+.waffle svg{width:100%;height:auto;margin:20px 0 16px;display:block}
+.waffle circle{opacity:0;animation:pop .5s var(--ease) forwards}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.waffle circle{transform-box:fill-box;transform-origin:center}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:.86rem;color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:72px;overflow:hidden}
+.kpi{padding:26px 28px;border-right:1px solid var(--line2)}
+.kpi:last-child{border-right:none}
+.kpi b{display:block;font-family:var(--head);font-size:2.2rem;font-weight:800;color:var(--ink);line-height:1.05;letter-spacing:-.03em;margin-bottom:6px}
+.kpi span{font-size:.88rem;color:var(--muted)}
+@media(max-width:780px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(2){border-right:none}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line2)}}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.b{padding:28px}
+.b h3{font-size:1.12rem;margin-bottom:8px}
+.b p{font-size:.95rem}
+.span3{grid-column:span 3}.span2{grid-column:span 2}.span4{grid-column:span 4}.span6{grid-column:span 6}
+@media(max-width:900px){.bento>*{grid-column:span 6!important}.bento>.keep{grid-column:span 2!important}}
+@media(max-width:620px){.bento>.keep{grid-column:span 6!important}}
+.big{font-family:var(--head);font-weight:800;font-size:clamp(2.1rem,4.6vw,3.6rem);letter-spacing:-.04em;color:var(--ink);line-height:1}
+.src{font-size:.78rem;color:var(--muted);margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{padding:7px 13px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:.86rem;color:var(--ink)}
+.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+.warn h3{color:var(--warn-ink)}
+.warn ul{margin:12px 0 0 18px;font-size:.94rem;display:grid;gap:6px}
+.mini th,.mini td{padding:11px 4px}
+
+/* tables */
+.tbl{padding:10px 26px 18px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-family:var(--head);font-weight:700;color:var(--ink);font-size:1.08rem;padding:18px 0 8px}
+th,td{padding:13px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:1.5px solid var(--line2);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+tbody th{font-weight:500;color:var(--body);white-space:nowrap}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--sunk)}
+tr.hl th,tr.hl td{color:var(--ink);font-weight:700;background:var(--blue-soft)}
+tr.hl th{border-radius:12px 0 0 12px}tr.hl td:last-child{border-radius:0 12px 12px 0}
+.pill{display:inline-block;margin-left:8px;font-size:.66rem;font-weight:800;letter-spacing:.06em;color:var(--blue-text);border:1px solid currentColor;padding:1px 7px;border-radius:999px;vertical-align:middle}
+.mbar{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;margin-left:10px;position:relative;overflow:hidden}
+.mbar i{position:absolute;left:0;top:0;bottom:0;background:var(--grey);border-radius:3px}
+tr.hl .mbar i{background:var(--blue)}
+.cmp{min-width:620px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:16px 12px;white-space:normal}
+.cmp tbody th{font-family:var(--head);color:var(--ink);font-weight:700;width:25%}
+.cmp td.ours{color:var(--ink);font-weight:500}
+.tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--blue-soft);color:var(--blue-text);margin-right:9px;vertical-align:-4px}
+.tick svg{width:11px;height:11px}
+.cmp thead th:last-child{color:var(--blue-text)}
+.cmt{min-width:300px}
+.cmt th,.cmt td{text-align:center;padding:14px 8px}
+.cmt tbody th{text-align:left}
+.cmt td b{display:block;font-family:var(--head);font-size:1.8rem;color:var(--ink);line-height:1.1}
+.cmt td span{font-size:.8rem}
+.cmt{border-collapse:separate;border-spacing:6px}
+.cmt td{border:1px solid var(--line2);border-radius:12px}
+.cmt tbody th{border-bottom:none}
+.cmt td.ok{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.cmt td.bad{background:color-mix(in srgb,var(--pos) 14%,transparent)}
+.note{font-size:.84rem;color:var(--muted);margin-top:12px}
+
+/* method */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;list-style:none;counter-reset:s}
+.step{padding:24px;position:relative;overflow:hidden}
+.step{counter-increment:s}
+.step::before{content:counter(s,decimal-leading-zero);display:block;font-family:var(--head);font-weight:800;font-size:3rem;line-height:1;color:var(--blue-soft);-webkit-text-stroke:1.5px var(--blue-line);margin-bottom:18px;letter-spacing:-.04em}
+.step h3{font-size:1.02rem;margin-bottom:6px}
+.step p{font-size:.9rem}
+.step small{display:inline-block;margin-top:12px;font-size:.78rem;color:var(--blue-text);background:var(--blue-soft);padding:3px 10px;border-radius:999px;font-weight:600}
+@media(max-width:980px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar{display:grid;grid-template-columns:180px 1fr 52px;align-items:center;gap:14px;font-size:.92rem;border-radius:8px}
+.bar .lbl{color:var(--ink);font-weight:500}
+.bar .lbl small{display:block;color:var(--muted);font-size:.78rem;font-weight:400;line-height:1.35}
+.track{height:12px;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:0 6px 6px 0;background:var(--grey);transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease)}
+.track i.on{background:var(--blue)}
+.in .track i{transform:scaleX(1)}
+.bar .val{text-align:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar:hover .track i,.bar:focus .track i{filter:brightness(1.1)}
+@media(max-width:600px){.bar{grid-template-columns:110px 1fr 46px}}
+
+/* data */
+a.link-card{display:block;padding:28px;color:inherit;text-decoration:none;transition:transform .2s var(--ease),border-color .2s}
+a.link-card:hover{transform:translateY(-3px);border-color:var(--blue-line)}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue-text);margin-bottom:18px}
+.ic svg{width:21px;height:21px}
+.go{color:var(--blue-text);font-weight:600;font-size:.92rem;margin-top:16px;display:inline-flex;gap:6px;align-items:center;word-break:break-all}
+
+/* check: wizard */
+#check{padding-bottom:110px}
+.check-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:start}
+.check-grid>*,.bento>*,.hero-grid>*{min-width:0}
+@media(max-width:980px){.check-grid{grid-template-columns:1fr}}
+.wiz{padding:30px}
+.wiz-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.wiz-top .count{font-size:.84rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:28px}
+.prog button{height:6px;border-radius:3px;border:none;background:var(--line);cursor:pointer;padding:0;transition:background .3s}
+.prog button.done{background:var(--blue)}
+.prog button.cur{background:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.panel h3{font-size:1.4rem;margin-bottom:4px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.panel>p.sub{font-size:.92rem;color:var(--muted);margin-bottom:24px}
+.panel{animation:fadeIn .35s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.wiz{padding:22px}.nav-btns .btn{padding:12px 16px}}
+.f>label,.f>.lab{display:block;font-size:.9rem;font-weight:500;color:var(--ink);margin-bottom:8px}
+.req{color:var(--pos-text);margin-left:2px}
+input[type=number],select{width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;font:inherit;font-size:.96rem;color:var(--ink);background:var(--sunk);transition:border-color .2s,box-shadow .2s}
+input[type=number]:hover,select:hover{border-color:var(--blue-line)}
+[aria-invalid=true]{border-color:var(--pos)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pos) 22%,transparent)!important}
+.hint{font-size:.8rem;color:var(--muted);margin-top:7px;line-height:1.45}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:13px;background:var(--sunk)}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;padding:8px 15px;font-size:.9rem;color:var(--body);border-radius:9px;transition:background .2s,color .2s}
+.seg label:hover span{color:var(--ink)}
+.seg input:checked+span{background:var(--surface);color:var(--blue-text);font-weight:600;box-shadow:0 1px 3px rgba(16,26,46,.14);outline:1px solid var(--blue-line)}
+.seg input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent)}
+.range{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;accent-color:var(--blue);height:28px}
+.range output{min-width:38px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--sunk);border:1px solid var(--line);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;font-size:.9rem}
+.sym{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.sym{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;cursor:pointer;font-size:.93rem;color:var(--ink);background:var(--sunk);transition:border-color .2s,background .2s}
+.chk input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.chk:has(input:checked){border-color:var(--blue-line);background:var(--blue-soft)}
+.nav-btns{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.err{color:var(--pos-text);font-size:.9rem;margin-top:12px;font-weight:500;min-height:1.3em}
+.side{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px}
+.result{padding:28px}
+.label-sm{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--blue-text);margin-bottom:14px}
+.empty{color:var(--muted);font-size:.95rem}
+.empty .dotsrow{display:flex;gap:6px;margin-top:16px}
+.empty .dotsrow i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.empty .dotsrow i.d{background:var(--blue)}
+.gauge{display:flex;align-items:center;gap:22px}
+.gauge svg{width:128px;height:128px;flex:none}
+.gauge .pct{font-family:var(--head);font-size:2.4rem;font-weight:800;color:var(--ink);line-height:1;letter-spacing:-.03em}
+.gauge .lbl{font-size:.88rem;color:var(--muted);margin-top:6px}
+.ring-bg{stroke:var(--sunk)}
+.ring{transition:stroke-dashoffset .9s var(--ease),stroke .3s}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;font-weight:700;font-size:.86rem;margin-top:18px}
+.badge.pos{background:var(--pos-soft);color:var(--pos-text)}
+.badge.neg{background:var(--blue-soft);color:var(--blue-text)}
+.msg{margin-top:12px;font-size:.94rem}
+.why{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.why .wh{font-size:.92rem;margin-bottom:10px}
+.why ul{list-style:none;display:grid;gap:8px}
+.why li{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--ink)}
+.why li .a{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:.78rem;flex:none}
+.why .up{background:var(--pos-soft);color:var(--pos-text)}
+.why .dn{background:var(--blue-soft);color:var(--blue-text)}
+.why li .v{margin-left:auto;color:var(--muted)}
+.why p{font-size:.78rem;color:var(--muted);margin-top:10px;line-height:1.45}
+.ex{padding:22px 24px}
+.ex h3{font-size:1rem;margin-bottom:4px}
+.ex p{font-size:.88rem;color:var(--muted)}
+.ex .btns{margin-top:14px;gap:8px}
+.disclaimer{padding:18px 20px;font-size:.9rem;line-height:1.55;border-radius:var(--r);border:1px solid var(--warn-line)}
+.disclaimer b{display:block;margin-bottom:4px}
+footer{border-top:1px solid var(--line);padding:36px 0 48px;font-size:.88rem;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rise{opacity:1;transform:none}.reveal{opacity:1;transform:none}.track i{transform:none}.waffle circle{opacity:1}.hero h1 .u path{stroke-dashoffset:0}}
+@media print{.tabs-wrap,#check,.icon-btn{display:none}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<div class="wrap top">
+  <a class="brand" href="#overview" aria-label="Dengue ML, back to top">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2563A8"/><path d="M16 7c3.4 4.4 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C10.4 14.6 12.6 11.4 16 7z" fill="#fff"/></svg>
+    Dengue ML
+  </a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark mode" title="Switch colour theme">
+    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</div>
+
+<nav class="tabs-wrap" aria-label="Sections">
+  <ul class="tabs">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#dengue">Dengue</a></li>
+    <li><a href="#work">Our work</a></li>
+    <li><a href="#method">Method</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#check" class="cta-tab">Check dengue</a></li>
+    <li class="ind" aria-hidden="true" id="ind"></li>
+  </ul>
+</nav>
+
+<main id="main">
+<header class="hero" id="overview">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker rise"><b>OPEN DATA</b>1,018 patients, Dhaka</span>
+        <h1 class="rise" style="--d:.08s"><span class="nw">Early dengue, from</span> <span class="u">symptoms alone<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 50 2, 120 2, 198 7"/></svg></span></h1>
+        <p class="lead rise" style="--d:.16s">In its first days, dengue looks like many other fevers, and a lab test is not always close by. We interviewed 1,018 patients at Dhaka Medical College Hospital and trained models to estimate the chance of dengue from their answers alone, with no blood test.</p>
+        <div class="btns rise" style="--d:.24s">
+          <a class="btn btn-primary" href="#check">Check dengue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="#results">See the results</a>
+        </div>
+      </div>
+      <figure class="card waffle rise" style="--d:.2s">
+        <p class="wt">1,018 patients, one dot each</p>
+        <p class="ws">Everyone in the study was tested for dengue.</p>
+        <svg id="waffle" viewBox="0 0 340 300" role="img" aria-label="Dot chart of 1,018 patients: 630 tested positive for dengue and 388 tested negative."></svg>
+        <figcaption class="legend"><span><i style="background:var(--pos)"></i>630 dengue positive</span><span><i style="background:var(--blue)"></i>388 dengue negative</span></figcaption>
+      </figure>
+    </div>
+    <div class="card kpis rise" style="--d:.32s">
+      <div class="kpi"><b>1,018</b><span>patient responses, open data</span></div>
+      <div class="kpi"><b>22</b><span>questions, no blood test</span></div>
+      <div class="kpi"><b>99.15%</b><span>recall: 1 of 118 cases missed</span></div>
+      <div class="kpi"><b>0.994</b><span>AUC, nested cross-validation</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="dengue">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="idx">01<span>Dengue</span></p>
+      <div><h2>A fast-spreading fever that is easy to miss early</h2><p class="lead">Dengue is a viral infection spread by Aedes mosquitoes. In the first days it looks like flu or other fevers, and tests such as NS1 or RT-PCR are not available everywhere.</p></div></div>
+    <div class="bento reveal">
+      <div class="card b span2 keep"><div class="big">321,179</div><p style="margin-top:12px">people hospitalised with dengue in Bangladesh in 2023, the worst year on record.</p><p class="src">DGHS, via bdnews24</p></div>
+      <div class="card b span2 keep"><div class="big">1,705</div><p style="margin-top:12px">deaths from dengue in 2023.</p><p class="src">DGHS, via bdnews24</p></div>
+      <div class="card b span2 keep"><div class="big">128,000+</div><p style="margin-top:12px">dengue cases in Bangladesh in 2026 by late October.</p><p class="src">DGHS, 27 October 2026</p></div>
+      <div class="card b span3"><h3>Common symptoms</h3><p>High fever, usually for 2 to 7 days, with some of these:</p>
+        <div class="chips"><span class="chip">Severe headache</span><span class="chip">Pain behind the eyes</span><span class="chip">Muscle and joint pain</span><span class="chip">Nausea, vomiting</span><span class="chip">Rash</span><span class="chip">Loss of appetite</span><span class="chip">Fatigue</span></div></div>
+      <div class="card b span3 warn"><h3>Warning signs: get care at once</h3><p>These often appear after the fever goes down:</p>
+        <ul><li>Severe stomach pain or vomiting that does not stop</li><li>Bleeding gums or nose, blood in vomit or stool</li><li>Fast breathing, restlessness or extreme tiredness</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="idx">02<span>Our work</span></p>
+      <div><h2>What this project does differently</h2><p class="lead">Common gaps in earlier dengue prediction studies, and how this project addresses each one.</p></div></div>
+    <div class="card tbl reveal" tabindex="0" role="region" aria-label="Research gaps table">
+      <table class="cmp">
+        <caption class="sr">Research gaps and how this project addresses them</caption>
+        <thead><tr><th scope="col">Gap</th><th scope="col">Earlier studies</th><th scope="col">This project</th></tr></thead>
+        <tbody><tr><th scope="row">Need for lab tests</th><td>Many patient-level models need blood values (platelet, WBC)</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Uses only patient interview answers</td></tr><tr><th scope="row">Coarse symptom coding</th><td>Symptoms mostly recorded as yes/no</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Pain scored on a 0–10 scale</td></tr><tr><th scope="row">Few open questionnaire data</th><td>Open datasets mostly include blood test values</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Open questionnaire-only dataset of 1,018 responses</td></tr><tr><th scope="row">Leakage risk rarely discussed</th><td>Little detail on how data leakage was prevented</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Grouped split; preprocessing learned inside training data</td></tr><tr><th scope="row">Answer timing rarely discussed</th><td>Few studies report when answers were given</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Sensitivity tests and a negative control</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="idx">03<span>Method</span></p>
+      <div><h2>From hospital interviews to a tested model</h2><p class="lead">Every step was planned before modelling, and all preprocessing was learned from training data only.</p></div></div>
+    <ol class="steps reveal">
+      <li class="card step"><h3>Collect</h3><p>Bilingual questionnaire at the DMCH dengue ward, with verbal consent.</p><small>30 Jul – 12 Oct 2026</small></li>
+      <li class="card step"><h3>Clean</h3><p>Written cleaning rules; data published on Mendeley Data.</p><small>22 questions + result</small></li>
+      <li class="card step"><h3>Split</h3><p>Grouped split, so near-identical answers never sit on both sides.</p><small>820 train · 198 test</small></li>
+      <li class="card step"><h3>Train</h3><p>Decision Tree, Random Forest, XGBoost, LightGBM and ANN, tuned with 5-fold CV.</p><small>ANN set as main</small></li>
+      <li class="card step"><h3>Test &amp; check</h3><p>One held-out test, then nested CV, sensitivity tests and SHAP.</p><small>5 folds × 3 repeats</small></li>
+    </ol>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="idx">04<span>Results</span></p>
+      <div><h2>Strong scores, checked honestly</h2><p class="lead">XGBoost, LightGBM and the ANN scored highest on the 198 held-out responses. The ANN was chosen as the main model before testing because it was the most stable in cross-validation.</p></div></div>
+    <div class="bento">
+      <div class="card tbl span4 reveal" tabindex="0" role="region" aria-label="Model results table">
+        <table><caption>Held-out test, 198 responses (%)</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr></thead>
+          <tbody><tr><th scope="row">Decision Tree</th><td>95.96<span class="mbar" aria-hidden="true"><i style="width:60%"></i></span></td><td>97.41</td><td>95.76</td><td>96.58</td></tr><tr><th scope="row">Random Forest</th><td>97.47<span class="mbar" aria-hidden="true"><i style="width:75%"></i></span></td><td>97.48</td><td>98.31</td><td>97.89</td></tr><tr><th scope="row">XGBoost</th><td>98.99<span class="mbar" aria-hidden="true"><i style="width:90%"></i></span></td><td>99.15</td><td>99.15</td><td>99.15</td></tr><tr><th scope="row">LightGBM</th><td>98.99<span class="mbar" aria-hidden="true"><i style="width:90%"></i></span></td><td>99.15</td><td>99.15</td><td>99.15</td></tr><tr class="hl"><th scope="row">ANN<span class="pill">MAIN</span></th><td>98.99<span class="mbar" aria-hidden="true"><i style="width:90%"></i></span></td><td>99.15</td><td>99.15</td><td>99.15</td></tr></tbody></table>
+        <p class="note">Accuracy bars start at 90%.</p>
+      </div>
+      <div class="card tbl span2 reveal" tabindex="0" role="region" aria-label="Confusion matrix">
+        <table class="cmt"><caption>ANN on 198 test patients</caption>
+          <thead><tr><th scope="col"><span class="sr">Actual result</span></th><th scope="col">Model: dengue</th><th scope="col">Model: not dengue</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Tested +</th><td class="ok"><b>117</b><span>found</span></td><td class="bad"><b>1</b><span>missed</span></td></tr>
+            <tr><th scope="row">Tested −</th><td class="bad"><b>1</b><span>false alarm</span></td><td class="ok"><b>79</b><span>cleared</span></td></tr>
+          </tbody></table>
+        <p class="note">Recall 99.15% · specificity 98.75%</p>
+      </div>
+      <div class="card b span3 reveal"><h3>Reliability check</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">ANN, nested cross-validation on all 1,018 responses. AUC: 1.0 is perfect, 0.5 is guessing.</p>
+        <div class="bars" id="auc"></div><p class="note">Symptoms carry real signal, but part of the high score may come from answers affected by recall.</p></div>
+      <div class="card b span3 reveal"><h3>What the model relies on most</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">Mean SHAP value per answer, ANN, held-out responses.</p>
+        <div class="bars" id="shap"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="idx">05<span>Data</span></p>
+      <div><h2>Data and code are public</h2><p class="lead">Anyone can check, reuse or build on this work.</p></div></div>
+    <div class="bento reveal">
+      <a class="card link-card span3" href="https://doi.org/10.17632/t2h5528tc4.1" target="_blank" rel="noopener">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+        <h3>Dataset · Mendeley Data</h3><p>1,018 responses, 22 questions and the test result, with a cleaning log. CC BY 4.0.</p>
+        <span class="go">doi.org/10.17632/t2h5528tc4.1 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></span></a>
+      <a class="card link-card span3" href="https://github.com/Niazul11/dengue-symptom-ml" target="_blank" rel="noopener">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></div>
+        <h3>Code · GitHub</h3><p>Training, evaluation, sensitivity tests, SHAP and figures, with every result file. MIT License.</p>
+        <span class="go">github.com/Niazul11/dengue-symptom-ml <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></span></a>
+      <div class="card b span6"><h3>Limitations</h3>
+        <ul style="margin:10px 0 0 18px;display:grid;gap:6px">
+          <li>Data come from one hospital and one season; most patients were male and from urban areas.</li>
+          <li>Patients already knew their test result when interviewed, so recall may affect some answers.</li>
+          <li>The model has not yet been tested on new patients at other hospitals.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="check">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="idx">06<span>Check dengue</span></p>
+      <div><h2>Five short steps to an estimate</h2><p class="lead">Answer a few questions about the illness. The trained ANN runs in your browser, so nothing you enter is sent or saved.</p></div></div>
+    <div class="check-grid">
+      <form class="card wiz" id="f" novalidate aria-describedby="disc">
+        <div class="wiz-top"><span class="label-sm" id="stepname" style="margin:0">About the patient</span><span class="count" id="stepcount">Step 1 of 5</span></div>
+        <div class="prog" id="prog" aria-hidden="true"></div>
+
+        <div class="panel" data-step="0">
+          <h3 tabindex="-1">About the patient <span class="bn" lang="bn">রোগীর তথ্য</span></h3><p class="sub">Basic details.</p>
+          <div class="row">
+            <div class="f"><label for="age">Age<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">বয়স</span></label><input id="age" name="age" type="number" inputmode="numeric" min="1" max="100" placeholder="e.g. 28" required></div>
+            <div class="f"><span class="lab" id="g-l">Gender<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">লিঙ্গ</span></span>
+              <div class="seg" role="radiogroup" aria-labelledby="g-l" aria-required="true"><label><input type="radio" name="gender" value="male"><span>Male</span></label><label><input type="radio" name="gender" value="female"><span>Female</span></label></div></div>
+            <div class="f"><label for="district">District<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">জেলা</span></label>
+              <select id="district" name="district" aria-describedby="d-h" required><option value="">Select district</option></select>
+              <p class="hint" id="d-h">All 64 districts. The model learned from 18; others count as “other”. District has little effect.</p></div>
+            <div class="f"><span class="lab" id="a-l">Area<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">এলাকা</span></span>
+              <div class="seg" role="radiogroup" aria-labelledby="a-l" aria-required="true"><label><input type="radio" name="area_type" value="urban"><span>Urban</span></label><label><input type="radio" name="area_type" value="semi_urban"><span>Semi-urban</span></label><label><input type="radio" name="area_type" value="rural"><span>Rural</span></label></div></div>
+          </div>
+        </div>
+
+        <div class="panel" data-step="1" hidden>
+          <h3 tabindex="-1">History and surroundings <span class="bn" lang="bn">পূর্ব ইতিহাস ও পরিবেশ</span></h3><p class="sub">Past dengue and the area around the home.</p>
+          <div class="row">
+            <div class="f"><span class="lab" id="e-l">Had dengue before?<span class="bn" lang="bn">আগে ডেঙ্গু হয়েছিল?</span></span>
+              <div class="seg" role="radiogroup" aria-labelledby="e-l"><label><input type="radio" name="ever_dengue" value="yes"><span>Yes</span></label><label><input type="radio" name="ever_dengue" value="no" checked><span>No</span></label></div></div>
+            <div class="f"><span class="lab" id="h-l">Dengue at home, last 14 days?<span class="bn" lang="bn">গত ১৪ দিনে বাসায় কারো ডেঙ্গু?</span></span>
+              <div class="seg" role="radiogroup" aria-labelledby="h-l"><label><input type="radio" name="household_dengue_exposure_14d" value="yes"><span>Yes</span></label><label><input type="radio" name="household_dengue_exposure_14d" value="no" checked><span>No</span></label><label><input type="radio" name="household_dengue_exposure_14d" value="unknown"><span>Not sure</span></label></div></div>
+            <div class="f"><span class="lab" id="w-l">Stagnant water near home?<span class="bn" lang="bn">বাসার কাছে জমে থাকা পানি?</span></span>
+              <div class="seg" role="radiogroup" aria-labelledby="w-l"><label><input type="radio" name="stagnant_water" value="yes"><span>Yes</span></label><label><input type="radio" name="stagnant_water" value="no" checked><span>No</span></label><label><input type="radio" name="stagnant_water" value="unknown"><span>Not sure</span></label></div></div>
+          </div>
+        </div>
+
+        <div class="panel" data-step="2" hidden>
+          <h3 tabindex="-1">Fever <span class="bn" lang="bn">জ্বর</span></h3><p class="sub">How long, how high, and any vomiting.</p>
+          <div class="row">
+            <div class="f"><label for="fever_days">Days of fever<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">কত দিন জ্বর</span></label><input id="fever_days" name="fever_days" type="number" inputmode="numeric" min="0" max="16" placeholder="0–16" required></div>
+            <div class="f"><label for="max_temperature_f">Highest temperature<span class="bn" lang="bn">সর্বোচ্চ তাপমাত্রা</span></label>
+              <select id="max_temperature_f" name="max_temperature_f"><option value="">Not sure</option><option value="99">99 °F</option><option value="100">100 °F</option><option value="101">101 °F</option><option value="102">102 °F</option><option value="103">103 °F</option><option value="104">104 °F</option><option value="105">105 °F</option><option value="106">106 °F</option><option value="107">107 °F</option></select></div>
+            <div class="f"><label for="vomiting_per_day">Vomiting per day<span class="bn" lang="bn">দিনে কতবার বমি</span></label><input id="vomiting_per_day" name="vomiting_per_day" type="number" inputmode="numeric" min="0" max="6" value="0"></div>
+          </div>
+        </div>
+
+        <div class="panel" data-step="3" hidden>
+          <h3 tabindex="-1">Pain level <span class="bn" lang="bn">ব্যথার মাত্রা</span></h3><p class="sub">0 means no pain, 10 means the worst pain.</p>
+          <div class="row">
+            <div class="f"><label for="headache_severity">Headache<span class="bn" lang="bn">মাথাব্যথা</span></label><div class="range"><input id="headache_severity" name="headache_severity" type="range" min="0" max="10" value="0"><output for="headache_severity">0</output></div></div>
+            <div class="f"><label for="retro_orbital_pain">Pain behind the eyes<span class="bn" lang="bn">চোখের পেছনে ব্যথা</span></label><div class="range"><input id="retro_orbital_pain" name="retro_orbital_pain" type="range" min="0" max="10" value="0"><output for="retro_orbital_pain">0</output></div></div>
+            <div class="f"><label for="muscle_pain">Muscle pain<span class="bn" lang="bn">মাংসপেশিতে ব্যথা</span></label><div class="range"><input id="muscle_pain" name="muscle_pain" type="range" min="0" max="10" value="0"><output for="muscle_pain">0</output></div></div>
+            <div class="f"><label for="joint_pain">Joint pain<span class="bn" lang="bn">গিঁটে ব্যথা</span></label><div class="range"><input id="joint_pain" name="joint_pain" type="range" min="0" max="10" value="0"><output for="joint_pain">0</output></div></div>
+          </div>
+        </div>
+
+        <div class="panel" data-step="4" hidden>
+          <h3 tabindex="-1">First 3 days <span class="bn" lang="bn">প্রথম ৩ দিনে</span></h3><p class="sub">Tick everything that happened in the first three days of illness.</p>
+          <div class="sym">
+            <label class="chk"><input type="checkbox" name="early_nausea">Nausea<span class="bn" lang="bn">বমি বমি ভাব</span></label>
+            <label class="chk"><input type="checkbox" name="early_rash">Rash<span class="bn" lang="bn">র‍্যাশ</span></label>
+            <label class="chk"><input type="checkbox" name="early_bleeding">Bleeding<span class="bn" lang="bn">রক্তপাত</span></label>
+            <label class="chk"><input type="checkbox" name="early_abdominal_pain">Abdominal pain<span class="bn" lang="bn">পেটে ব্যথা</span></label>
+            <label class="chk"><input type="checkbox" name="early_fatigue">Fatigue<span class="bn" lang="bn">ক্লান্তি</span></label>
+            <label class="chk"><input type="checkbox" name="early_appetite_loss">Loss of appetite<span class="bn" lang="bn">খাবারে অরুচি</span></label>
+            <label class="chk"><input type="checkbox" name="early_chills">Chills<span class="bn" lang="bn">কাঁপুনি</span></label>
+            <label class="chk"><input type="checkbox" name="early_diarrhea">Diarrhoea<span class="bn" lang="bn">পাতলা পায়খানা</span></label>
+          </div>
+        </div>
+
+        <p class="err" id="err" role="alert"></p>
+        <div class="nav-btns">
+          <button class="btn btn-ghost" type="button" id="back">Back</button>
+          <div style="display:flex;gap:10px"><button class="btn btn-ghost" type="button" id="clearBtn">Start over</button>
+          <button class="btn btn-primary" type="button" id="next">Next <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        </div>
+        <p class="sr" aria-live="polite" id="announce"></p>
+      </form>
+
+      <aside class="side" aria-label="Result">
+        <div class="card result" id="result" aria-live="polite">
+          <p class="label-sm">Result</p>
+          <div class="empty" id="empty"><span>Complete the five steps to see the estimate.</span><div class="dotsrow" id="mini" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div id="out" hidden>
+            <div class="gauge">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="12"/><circle class="ring" id="ring" cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/></svg>
+              <div><div class="pct" id="pct">0%</div><div class="lbl">estimated chance of dengue</div></div>
+            </div>
+            <span class="badge" id="badge"></span>
+            <p class="msg" id="msg"></p>
+            <div class="why"><h3 class="wh">Answers that moved the estimate most</h3><ul id="why"></ul><p>Compared with a typical patient in our data. ▲ towards dengue, ▼ away from it.</p></div>
+          </div>
+        </div>
+        <div class="card ex"><h3>Try a real test patient</h3><p>Answers of two people from the 198 held-out responses.</p>
+          <div class="btns"><button class="btn btn-ghost btn-sm" type="button" data-ex="0">Patient A · tested positive</button><button class="btn btn-ghost btn-sm" type="button" data-ex="1">Patient B · tested negative</button></div></div>
+        <div class="disclaimer warn" id="disc"><b>Research tool, not a diagnosis.</b>The model was trained on one hospital’s data and has not been tested on new patients elsewhere. If you have a fever, see a doctor and take a dengue test. Seek care at once for any warning sign.</div>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span><b style="color:var(--ink);font-family:var(--head)">Dengue ML</b> · Open data, open code</span><span>Research use only, not medical advice.</span></div></footer>
+
+<script>
+const MODEL={"numeric":["age","fever_days","max_temperature_f","headache_severity","retro_orbital_pain","muscle_pain","joint_pain","vomiting_per_day"],"median":[33.5,6.0,103.0,9.0,5.0,8.0,8.0,2.0],"indicator":[2],"mean":[34.0975609756,6.6182926829,103.0658536585,8.5109756098,4.2634146341,7.4243902439,6.8682926829,2.0085365854,0.0158536585],"scale":[11.2238962802,2.3482026364,1.3882977392,1.7153898865,3.6040462422,2.0731477761,2.5542350317,1.5464121512,0.1249092472],"categorical":["gender","district","area_type","ever_dengue","household_dengue_exposure_14d","stagnant_water","early_nausea","early_rash","early_bleeding","early_abdominal_pain","early_fatigue","early_appetite_loss","early_chills","early_diarrhea"],"mode":["male","Dhaka","urban","no","no","yes","yes","no","no","no","yes","yes","yes","no"],"categories":[["female","male"],["Barishal","Chandpur","Cumilla","Dhaka","Faridpur","Gazipur","Kishoreganj","Lakshmipur","Madaripur","Manikganj","Munshiganj","Mymensingh","Naogaon","Narayanganj","Narsingdi","Noakhali","Shariatpur","Tangail"],["rural","semi_urban","urban"],["no","yes"],["no","unknown","yes"],["no","unknown","yes"],["no","yes"],["no","yes"],["no","yes"],["no","yes"],["no","yes"],["no","yes"],["no","yes"],["no","yes"]],"W1":[[-0.0292746583,0.0002735723,-0.1429371991,0.1027870902,-0.0007780889,-0.3871925019,0.0026731219,0.0584166764,-0.1605150455,-0.0011379689,-0.0002138327,0.0007261224,0.0520049534,0.0016022833,-0.6197768213,0.0008484719,0.0451293107,0.00330199,-0.2624577679,-0.1299714427,0.0832996419,-0.0056481348,0.0778278108,0.0298998812,0.0570892492,-0.0960468253,0.119794635,-0.0368367727,-0.0082261117,0.3510121245,-0.4406950361,-0.0073388432],[-0.0136207963,-6.3874e-06,-0.0566666236,0.1999474291,-0.001126764,-0.1432011844,-0.0009552624,-0.0010836994,-0.113658117,-0.0111653866,0.0003479972,-8.97209e-05,0.0984840064,0.00042019,-0.1391621133,0.0007495855,0.0271204678,-0.0008419845,-0.2259675888,-0.1335299556,0.0998968886,-0.0340608586,0.281642658,0.0025713199,0.2126111453,-0.0550992495,0.0756849607,-0.1085237364,0.0169888017,0.44744246,-0.3203960646,0.3732363504],[0.0081214156,-0.0002434879,0.1795471494,-0.2183513292,0.0006320837,0.0227603269,0.0009749564,0.0045816712,-0.5240280622,0.0073440241,-7.75029e-05,-0.0006167554,-0.1900624979,0.0004939375,-0.0294055648,-0.001291325,-0.3807572627,-0.0012410985,0.0386783178,-0.0251068849,0.0533574415,-0.0154688773,-0.2822136632,0.0048318038,-0.1736454645,-0.0033961438,-0.0050925612,-0.0828370275,0.0075537274,0.4642083612,-0.0929396251,-0.335578439],[0.0003673649,-0.0003193275,0.1956585715,-0.0029886439,-0.0013044467,0.0558088828,0.0138376567,0.0623335694,-0.2075562268,-0.0057330462,0.0004686843,-7.84731e-05,-0.1285556278,-0.0017700669,0.1425546242,-0.0029049536,-0.3715584199,0.0007426088,-0.0073513097,-0.0977222228,0.1983598704,-0.0010640516,-0.0911260548,0.0170051733,0.0086859245,0.0861941763,-0.0761434947,-0.0749547274,0.0095690732,0.7739772703,-0.0416760464,-0.1609812671],[-0.0248133585,-4.23094e-05,0.1954583618,0.2262226051,-0.0026139069,0.0492438698,-0.0030215177,0.0154668427,-0.2999807907,-0.0170356133,0.0001967428,-3.80132e-05,-0.0868716334,-0.0004854422,0.3641698062,-0.0003365454,-0.3332411855,-0.0028442018,-0.1129580709,0.0322995412,0.0402249912,0.0034673451,-0.0114634491,-0.0358967358,0.1370172051,-0.0690298324,0.5277021373,0.1167679682,0.0267675772,0.0925610902,0.1305317584,-0.0995612141],[0.008337223,0.0003908499,0.6309146873,-0.0996855723,0.0003225838,0.0284139097,0.0003914962,-0.170015234,0.0441699191,0.0022466306,1.65545e-05,-0.0003357451,-0.0001553815,-0.0026127138,-0.1241600105,-0.0004026286,0.026947463,-0.006094606,0.0699916085,-0.4783843843,0.2553808803,-0.004093544,-0.10003331,-0.0977430889,-0.0175032623,-0.0160417588,-0.1154471962,-0.1572674108,0.0706978812,0.9230466612,0.0888656164,-0.0691194377],[0.0152323292,-0.0001341012,0.2924983564,-0.1710260341,0.0028354859,-0.0196199494,-0.0035396635,-0.1474746968,0.3330662482,0.0232742265,-0.0003050631,0.0001024488,0.1038652072,-0.0026987412,0.0655383407,0.0010521002,0.4520646205,-0.0052607279,-0.026248103,-0.1345995825,0.0126750756,0.0120190178,0.1653056782,-0.0790152304,-0.1594704297,-0.0616389439,-0.2974936488,-0.0971862007,-0.0052299534,0.2308575223,-0.0350998825,0.1737191281],[-0.0540250453,-0.0002487513,0.2003966362,0.3197348304,-0.0050148192,0.1365636533,0.0003513162,-0.1409762967,-0.4224136412,-0.0227053536,-6.18935e-05,0.0004539553,-0.1663276602,-0.001133855,0.1348696613,-0.0021112726,-0.4489411835,-0.0031707722,-0.44658848,-0.1092718306,-0.0177930462,-0.0636541299,0.0309598624,-0.0444371997,0.296945287,0.0672764032,-0.4101447287,-0.0740928379,-0.0038546556,-0.0659172644,0.1816341406,-0.0521945712],[0.0025124329,-1.35056e-05,-0.0167017414,0.040322539,0.0003481261,-0.0045214915,-0.0007991809,-0.0022492333,0.0474003892,-0.0010875154,0.0004434457,0.0002086479,0.0180687746,-0.0004010305,-0.0054670141,0.0004170053,0.0430803325,-9.4636e-05,0.0279589083,-0.006051742,-0.0065505064,0.0015198849,0.0029271608,-0.001642101,0.0380723376,-0.0248039335,0.0197232296,-0.0026763003,0.005752032,-0.0301781407,-0.0818525065,0.0653193277],[0.0429171757,-0.0001785558,-0.1519059237,-0.1584833285,0.0026707415,-0.0944169457,-0.0024694581,0.016869587,0.3328029722,0.0214614779,0.0001636084,-9.96942e-05,0.02939492,8.02036e-05,-0.085395066,-0.0005701752,0.2360421571,9.61747e-05,0.4091618412,-0.1121471544,-0.040008741,0.0598791991,-0.1688680641,-0.0001246742,-0.0890537469,-0.0382235301,-0.0549968266,-0.0830817247,-0.0250842319,-0.0710843889,-0.1321442258,-0.2141120345],[-0.0367272803,0.0002634494,0.1466563157,0.1538458213,-0.0033629116,0.0948917712,0.0030440015,-0.0170177036,-0.3261091757,-0.0240829698,0.0005813896,0.0005344775,-0.0359743581,0.0011253744,0.0807829609,-9.86256e-05,-0.2082347731,0.0002805992,-0.3779632727,0.1113689465,0.0393355625,-0.0577321536,0.1601205411,-0.0015851564,0.0894855493,0.0352999701,0.0616942369,0.0823135994,0.0256824993,0.0934754394,0.1454935992,0.2106917425],[0.0002258503,0.0005039666,0.0808828552,-0.0700745262,0.0004157978,0.0577692551,0.0017806981,0.0001000997,-0.0944781559,6.60162e-05,-0.0001125344,9.81579e-05,-0.0018723566,-2.92809e-05,0.011445824,0.0003539509,-0.1018956619,0.0008091193,0.0002696127,2.99879e-05,4.8044e-06,-0.0002055707,-5.70512e-05,6.05652e-05,-0.0646408279,0.019410414,0.0003126455,0.0309266146,0.0091409935,0.0001284239,0.0636843766,-0.0034194242],[-0.0001206108,0.0003297268,0.0001111501,0.0002845845,0.0004018904,0.00048121,-0.0001977388,-0.0004601039,6.74238e-05,0.0004662346,0.0004790905,0.0001617943,-0.000206147,0.0004179213,-0.0003680017,0.0003569729,0.000256248,0.0002898168,9.30341e-05,-0.0002177574,-0.0002592037,0.0002472932,-2.3186e-06,-0.0001037084,0.0005136296,-0.0004639976,0.0001622971,-0.0004768268,0.0003003583,-0.0001664262,-0.0001340158,2.0759e-06],[-0.0030235757,0.0002067366,0.0005444416,-0.0530996299,-7.6242e-06,4.311e-07,0.0007136672,0.0196341475,-0.0819081384,-0.0005543244,-0.0002762389,4.72677e-05,-0.0311720468,-0.0002640105,0.0003999068,0.0001005581,-0.0813836175,0.0009526901,-0.0650006104,0.0421804489,-0.0001982292,-0.0125310974,-0.0464556948,0.0091415229,-0.0374083714,-0.0002238164,0.0597053685,0.0238716519,4.77572e-05,0.0003179503,-0.0001854562,-0.0601057885],[-0.027692736,0.0005313243,0.0109382621,0.0732615354,-0.0009042016,0.1487642868,1.7667e-06,-0.0157845821,-0.0645437249,-0.0016484082,-0.0003681985,0.0005103693,0.0991016691,0.0002764007,0.359129685,3.92171e-05,0.064468773,-0.0010751597,-0.391013651,0.1058097347,-0.0307901053,-0.0240530595,0.2447761238,-0.0033850478,-0.03389508,0.0375624022,-0.0755615797,0.0183313065,-0.0031273377,0.050106443,0.1210457999,0.1625066117],[-0.0061069351,-0.0002586654,0.0361764697,0.0130695288,-0.00070945,-0.0703976496,-0.0006684564,-0.0179844709,-0.0689008385,0.0011862654,0.0002487326,-0.0003242472,-0.0192993415,0.0003284488,-0.0139034936,-0.0009495388,-0.0945810094,-0.0013574223,-0.0326978631,-0.068851463,0.0283671248,-0.0043405764,-0.0776469035,-0.0149747846,0.0097289504,-0.0051490619,-0.094804982,-0.0173379628,0.001633994,0.1559521883,-0.0061456678,-0.0946655174],[0.0034811976,5.73195e-05,0.0230932398,-0.0320132091,0.0001730235,-0.1045347611,0.0002157493,0.0080708072,0.0043627475,0.0010012599,0.0005325753,0.0003577899,-0.0597045841,0.0002784391,-0.1588264111,-0.0004349069,0.0307492486,0.0003726936,0.1275052536,-0.0358068293,0.008598697,0.019482046,-0.0669148422,0.0043568797,-0.0416479588,-0.0242736088,-0.0347899365,-0.0444992917,0.0023200714,0.0307848016,-0.1102370478,-0.0910008175],[-0.0013044736,0.000143704,0.0137779745,-0.000369426,-0.0001280474,0.0103871732,-8.36849e-05,0.0004210715,-0.0176555813,-0.0016596097,-0.000509104,-0.0002419602,-0.0072792177,-0.0003471131,0.0166238805,9.3347e-06,-0.0180398291,5.2806e-05,-0.0163442175,0.0088764568,0.0066365055,-0.0025614366,0.0001022624,0.0002055929,0.0001866068,-0.000246995,0.0131881585,0.0056188939,0.0019115308,0.0241030072,0.0100843202,0.0004101443],[0.0005020731,-0.0004469855,-0.0003961122,-0.0003715598,0.0003498501,-0.0005139603,0.0001266802,0.0004649967,0.0005029331,0.0001455289,6.14582e-05,-0.0002582134,0.0002094595,0.0003704216,-9.39977e-05,-0.0002448408,-8.62923e-05,-0.0004208326,-0.000118409,0.0005137304,-3.7153e-06,-0.0003942322,5.71845e-05,-0.0002419737,0.0004529702,-3.64147e-05,0.0002984158,0.0001728671,-0.0002955359,-0.0003943477,-0.0002538234,-1.07453e-05],[0.0173164897,-0.0002125905,-0.1776002173,0.0688667346,0.0014741172,-0.0761478417,-0.0045284575,-0.0145934205,0.3058328605,0.0046046709,0.0003547078,0.0006448621,0.0400290817,0.0003817555,-0.1312799301,0.0006071321,0.3022381162,-0.000235787,0.184435992,-0.0451902124,-0.0812867617,0.0258416477,0.0571335682,-0.0060687312,0.1604407023,-0.0349168923,-0.0279945009,-0.0193717247,-0.0148395689,-0.3021591486,-0.0259885357,0.1054941814],[-0.0005373499,6.31808e-05,0.0050358966,-0.0001768703,-0.0002229358,0.0035040177,-0.0004247137,-0.0001311019,-0.0006350468,-0.0002964547,-0.0003772666,-0.0002243283,0.001394351,-0.0001428579,0.0064662609,-0.0001503081,0.0031818063,-7.8124e-05,-0.0020196909,-0.0015295464,0.0025970852,2.10885e-05,0.0018499176,1.9828e-05,-0.00141948,0.001590716,0.0006550187,-0.0006374146,0.0009660828,0.008133471,0.0035883606,0.0023315639],[0.0029791018,-0.0004936812,-0.0269637914,-0.1027983768,-0.0002657012,-0.0223871771,0.0024917637,0.0230336946,-0.0262046973,-0.0014891546,-0.0003516154,0.0001354215,-0.0103201433,0.0008731336,-0.0414013593,-0.0013642151,-0.0181399915,0.0008287541,-0.0069800872,0.0631558318,0.0185803484,-0.0093578288,-0.063581063,0.0129943952,-0.0449536524,0.0054798199,0.1118520883,0.0118678608,-0.0068992552,-0.0092197002,-0.0243080351,-0.0194636024],[-0.0005990322,-0.0002907193,0.0018582865,0.0003429457,-5.0619e-06,0.0011556982,-3.05178e-05,-0.0003241377,-0.003041243,-0.0002920473,-0.0004485603,-0.000286518,0.0002892427,-0.0004991864,0.0028870045,-0.000204423,-0.0021195428,0.0005070384,-0.0023586381,-7.8057e-06,0.0006440996,-0.0001539717,-0.0001540857,-0.0003440771,-0.0004802375,0.0006618798,0.0003206047,0.0005147234,8.41964e-05,0.0034453984,0.0006049375,-0.000337447],[-0.003169863,0.0003580042,0.0001857731,-0.0016036368,0.0001817442,0.0221957687,0.000870268,0.0099885135,-0.0373629895,2.78512e-05,-0.0004504461,-3.63908e-05,-0.0004490768,-0.0002575131,0.0375145473,-0.0004739695,-1.57076e-05,-6.8981e-05,-0.0371815919,0.0202860976,-0.000394103,-0.0052097679,3.76889e-05,0.0046546319,-0.0094354669,0.0078439292,0.0284422375,0.0117371574,-0.0004448507,-7.01264e-05,0.0246393679,0.0005782533],[0.0243228111,-0.0002054921,7.918e-06,0.140621195,-0.0005324281,0.0007275172,-0.0007938075,-0.0204676207,0.1031510364,-0.0056093704,0.000512978,-0.0001157915,-0.0177686046,-0.0001297498,-0.1442019719,-0.0008934841,-0.0570052478,-0.000562492,0.2810176973,-0.1151672213,0.0235061532,0.0145542313,-0.0600123815,-0.0125685676,0.1012013722,-0.0134785814,-0.0182113803,-0.0351982132,0.002429881,0.0161491603,-0.0742570801,0.0021874086],[-0.0002500159,0.0005007185,-0.0004713468,0.0032908502,-0.000499021,-0.0002583681,-0.0004874163,-0.0018937447,0.0060234534,-0.0002027286,0.0003188423,0.0002521949,0.0023787346,0.0001900529,-0.0003972054,0.0001746876,-0.0002292677,0.0002831051,0.0001718372,-0.0026452582,-0.0004419165,0.0003881648,0.0027751918,-0.0004411623,0.0035940278,-0.0009550253,-0.0043487829,-0.0020307518,-0.0002294331,0.0002575202,0.0004357574,0.0037298185],[-0.0002458741,4.6035e-06,0.0001510186,-5.18211e-05,0.0005083627,-5.94285e-05,0.0004807556,0.0003830587,-0.0009188985,-0.0002666065,-5.98675e-05,0.0004750622,0.0003059294,-0.0005124074,0.0010116594,0.0004909273,0.0004730493,0.0003531577,-0.0003843453,0.0005161747,0.000359779,0.0003260058,-0.0002862008,-2.6076e-05,-0.0008727323,0.0001024759,0.0006379632,0.0007269294,0.0005437925,0.0007570185,-2.2878e-05,-0.000947019],[-0.0003454803,0.0003661301,0.0249729221,-0.0452007009,-4.58125e-05,0.0285485273,0.0012656759,0.0078758294,-0.013720891,-3.21028e-05,0.0001678042,0.0001401288,-0.0002025736,0.0004094512,0.0492237258,-0.000141501,0.0015470266,-5.61973e-05,-0.007106944,0.0263700768,0.0225467794,0.0003783355,-0.000194534,0.0037684018,-0.0411421861,0.0069101959,0.0461844154,0.0144882187,0.0069215871,0.0431269758,0.0294636747,-0.0098470298],[-2.25322e-05,-0.0002264472,0.0005870002,-0.000281326,-0.0001411646,0.0001271761,-0.0004737217,0.0005657587,-0.001943914,1.93772e-05,0.0002362979,-0.0002605207,-0.000889401,-0.0005104735,0.0009883963,0.0003549416,-0.0009846231,-7.07901e-05,-0.0017170956,0.0004725704,0.0001933154,-5.97324e-05,-0.0007165988,-0.000169926,-0.0002179893,-0.000200496,0.0008386062,0.0001969261,-1.70069e-05,0.0016139403,0.0010055864,-0.001314916],[-0.0049502975,-0.0002266407,0.0414494025,-0.0598039393,-0.000898408,-0.0071083659,0.002159985,0.0349191705,-0.0797028142,-0.005975974,-0.000470657,-7.47571e-05,0.0152958459,0.0005769241,-0.0561631008,0.0001093411,-0.0763993118,0.0007038124,-0.0726120293,0.0680553482,0.0057509231,-0.0251363173,0.0042026116,0.0113416388,-0.0226358671,-0.0001623108,0.1299916474,0.0619568559,0.0077762512,-0.0457513798,0.0314710628,0.0391343205],[0.0071619056,0.0002628549,-0.2905226589,0.1690358781,-0.0003095551,-0.2376758128,-0.003169758,-0.0263183509,0.0166113238,-0.0036021662,-0.0003176569,0.0004165709,-0.0887614317,0.0014349114,-0.36282385,-0.001487135,-0.1463299533,-0.0003443191,0.1174828053,-0.0925424913,-0.0921754513,0.0078581369,-0.0331912945,-0.0058824018,0.2168575921,-0.078091944,0.0009618025,-0.056394332,-0.0138325007,-0.2242096059,-0.1782521049,0.0183664683],[0.002752725,0.0003624902,0.2437615106,-0.1139533437,0.0013160513,0.2443205497,0.0017776208,-0.0086495898,0.0699627166,0.0066137518,-7.65593e-05,0.00087456,0.0678182806,0.0001423906,0.4140830198,0.0005099162,0.250572031,0.0004663185,-0.0134716316,0.0242175857,0.0853456301,0.0195014004,0.0197554171,-0.0073221636,-0.1946884734,0.0760086206,-0.1260051054,-0.0072341514,0.0058861125,0.2930963515,0.1600436531,-0.0609609585],[-0.0098425188,-0.0001059075,-0.0306119821,0.1365674815,-0.0013598597,0.0848287271,0.0006820708,-0.0380020752,-0.0584524928,-0.0228280207,-0.0001229049,0.0007273889,-0.1003076527,0.0007903964,0.1854201224,-0.000916987,-0.1398862033,-0.0001369777,-0.1819112652,-0.0624125505,0.0194105578,-0.0203581709,0.0306398914,-0.01698345,0.1407820224,0.0235494462,-0.1568689621,-0.0809852672,0.0031066179,0.2042485148,0.0344292442,0.036397769],[0.0160808808,0.000250507,0.0250459593,-0.141109206,0.0019704363,-0.0850824534,-0.0002663474,0.0370554382,0.0655999231,0.0199108159,-0.0004912983,-0.0003634847,0.0947888635,0.0002717742,-0.1907118184,-0.0003183964,0.1668015173,0.0008427485,0.212662753,0.061709486,-0.0199392207,0.022087554,-0.0394895819,0.0150749558,-0.141105976,-0.0259136518,0.16403016,0.0806866921,-0.0028654701,-0.1818284413,-0.0214935938,-0.0394165358],[0.0040773262,0.0001459137,-0.1014942775,-0.0056972312,-0.0001179384,-0.1461240788,-0.0013484477,0.0362823549,0.133740433,-0.0071158052,-0.0002458178,0.000912956,0.0199549468,0.0005656459,-0.2293224849,0.0001700321,0.0920310472,0.0007555769,-0.0005680989,0.0566935204,-0.0699380999,-0.0009193873,0.0992969599,0.0082983245,0.0069012504,-0.0487658535,0.1159440371,0.0534828825,-0.0016403783,-0.24307531,-0.079046174,0.1294209635],[0.0002943475,-0.0003831801,0.0058817936,-0.0003599127,-0.0003737511,0.0009202465,0.0003677903,-0.0001794852,-0.0057636905,-0.0005432934,0.0004952573,-0.0004701553,-0.0019921701,-0.0004782552,0.0013836686,0.0003083785,-0.0056730287,-0.0003053703,0.0003850263,0.0006323956,0.0027319465,-0.0007295187,0.0002782683,-0.0002015524,-0.0006578163,0.00111697,-9.73366e-05,-0.0001887227,0.0001153952,0.0095666014,0.0011826915,0.0002611691],[0.0013746363,0.000356774,0.0907737738,0.0018813735,0.0005452061,0.1442832059,0.0020781419,-0.0369900947,-0.1203662843,0.0040536921,0.000250174,0.0005410418,-0.0242339767,0.0002446607,0.2217635317,-0.0002631161,-0.0583351549,-0.0006473791,0.0314482854,-0.0580060423,0.06695037,0.0026438563,-0.1089560619,-0.0095993678,-0.005324929,0.0454328136,-0.1097786192,-0.0540745735,0.0010371363,0.2565319373,0.0913990045,-0.1318705657],[0.0139881498,-0.0002049015,-0.0954778175,-0.06308566,0.0013452567,-0.1468605989,-0.0005704293,0.0195716151,0.0971412915,0.0182014125,-0.0004599403,0.0004694026,0.046157132,0.0007984043,-0.2166673217,-0.0015064643,0.1090070803,0.0006324813,0.1481209371,0.052491353,-0.0354356383,0.015356661,-0.0630447228,0.0071654333,-0.0790095778,-0.0583390078,0.0518308143,0.01019388,-0.0065692473,-0.1096657924,-0.1146464927,-0.1264453282],[0.0059772478,-0.0004641641,0.126684713,-0.0831889115,0.0011150629,0.0567555448,0.0014514574,-0.0163784302,-0.0669753232,-0.0006211119,0.0002300466,-0.0001905179,-0.0224217237,-0.0003924752,0.0853207017,2.54827e-05,-0.0419104962,0.0001895423,0.0735430285,0.0177679554,0.0293080886,0.0098101251,-0.0545593555,-0.001928661,-0.0775630939,0.0172092936,-0.0517202904,0.0143691798,0.0055588622,0.2760617215,0.0180877781,-0.0023650648],[-0.0150425098,-0.0001059506,-0.0364725284,0.1420890547,-0.0020313058,0.0898478285,-0.0001081285,-0.0034533778,-0.0225924889,-0.0214543932,0.000160403,0.0001909098,-0.0298241574,0.0010843812,0.1265870251,0.0005490316,-0.0394060059,-7.23355e-05,-0.1914116727,-0.0716579363,0.0065146429,-0.0223675197,0.1082933807,-0.0063964046,0.1572444261,0.0397358575,0.0055393436,-0.0250867857,0.0015372601,-0.1426088409,0.1099104444,0.1252890913],[0.0137439664,-0.0002835056,-0.1232027366,-0.0296827473,0.0007180837,-0.0756437656,-0.0019055979,-0.0195715874,0.1042419922,0.0033532825,6.17583e-05,-0.0002506623,0.0390621941,0.0002030372,-0.1312933108,0.000901608,0.1036144321,0.0007278727,0.095267178,-0.0275368015,-0.0548598382,0.0100350442,0.0359439946,-0.002350621,-0.0183763219,-0.0300404885,-0.0448649591,-0.0183141109,-0.0112012344,-0.2205905071,-0.0645666409,0.0678480402],[-0.0081197703,0.0001558287,0.1173345196,0.0257153316,-0.0006450634,0.0749516079,0.0021266094,0.0197672247,-0.0969781778,-0.0072758258,0.0003915712,0.0012168664,-0.0449697667,0.0007403941,0.12577433,-0.0017136592,-0.0753960305,0.0001092485,-0.0644774758,0.0263417892,0.0545545352,-0.0083451142,-0.0452234206,0.0003945464,0.0182635345,0.0281304981,0.0512480382,0.0172283367,0.0113708491,0.2437039183,0.0776967328,-0.0707736983],[-0.010979532,-0.0002540444,0.1203576882,0.1480205029,-0.0021032224,0.0669042486,0.0013741013,-0.0127004151,0.0272338026,-0.009097704,0.000344325,0.000622289,-0.0685530327,0.0005654095,0.0368786204,-0.001906031,-0.116257193,0.0006351221,0.1636799059,-0.0040784273,0.0014905079,0.0097114475,-0.1950912147,-0.0149961094,0.152135085,-0.0135287438,-0.0297914646,-0.0397236379,0.0109708202,0.0016188481,0.0388460855,-0.2905399649],[0.0159732844,5.70036e-05,-0.1251079288,-0.1524459139,0.0022132513,-0.0670354638,-0.0001328748,0.0119428057,-0.02027226,0.005392022,-7.25323e-05,0.0003832264,0.0626467,0.000446047,-0.042127952,0.0016131981,0.1440762036,0.0007382112,-0.1336218754,0.0028906067,-0.0019212952,-0.008065339,0.1861113075,0.0130915583,-0.151405626,0.0113438049,0.0355365464,0.0397907815,-0.0106033794,0.0211310329,-0.026244014,0.2873700066],[0.0053206788,0.0003328734,-0.0665873123,0.0589850051,0.0005258419,-0.0585544258,-0.0008096854,-0.0077741282,0.0668015418,-0.0028998619,-0.000156392,0.0010317051,0.0141035882,0.0011781011,-0.1100635288,-0.0007114014,0.0762686598,5.19467e-05,0.0034685102,-0.0150028995,-0.0408927315,-0.0008035504,0.044582681,-0.0049822285,0.0590263157,-0.0217410493,-0.0221542731,-0.0089733551,-0.0072067584,-0.0838223321,-0.0167041147,0.0561621666],[0.0011612167,-5.32948e-05,0.0616458849,-0.0642247573,0.0002910584,0.0584629808,0.001224012,0.0071310415,-0.0597854709,-0.0010422363,1.16603e-05,3.9703e-06,-0.0204336499,0.000363126,0.1048533062,0.0001481876,-0.0480846802,0.0006430857,0.0272194297,0.0132497052,0.0400082161,0.0023442462,-0.0534821698,0.0026815243,-0.0580565472,0.0193698479,0.0280081868,0.0074251654,0.0077247482,0.1073733705,0.0291272871,-0.0595024108],[0.0186821777,0.0003661018,-0.0346601778,-0.2750554008,0.0018086049,0.0405282387,0.0025936227,0.0462524451,-0.0618244561,0.0123972759,-0.0002012938,0.0003536581,-0.0965952589,0.0007778395,0.0360253002,-0.0007181902,-0.0752961604,0.0021075418,0.0344471167,0.0765467341,-0.0015726642,0.0111360371,-0.0980195393,0.0205175883,-0.2329112911,0.0245387021,0.0440228415,0.0433279985,0.002841087,-0.0853939592,0.1075618398,-0.1916490835],[-0.0136248657,0.0005854527,0.0294813687,0.2710119509,-0.0023874357,-0.0411693597,-0.001807322,-0.0471549184,0.0697273531,-0.0159040367,1.75561e-05,0.000896311,0.0909415132,-2.98527e-05,-0.0409756226,0.0004960694,0.1033639836,-0.0010198617,-0.0033015045,-0.0775761143,0.0016550646,-0.0090721967,0.0893340646,-0.0225466519,0.2337160176,-0.0261589582,-0.0372863079,-0.0446605597,-0.0029571531,0.1093543621,-0.0943007361,0.1885372819],[0.0268029858,-0.0002973502,-0.1211633824,0.0672519752,0.001692296,-0.0660957915,-0.0026994505,-0.0394766649,0.2723134879,0.0114447611,0.000102666,-0.0003579948,0.0750208401,-6.02749e-05,-0.185774779,0.0012767917,0.273320874,2.08906e-05,0.2828507215,-0.0802765576,-0.0401903196,0.0385862758,0.0281435455,-0.0088777822,0.0620348246,-0.0108422375,-0.1421131545,-0.0528498259,-0.0142348181,-0.1278195002,-0.0906761995,0.0708791396],[-0.02083956,-0.0002411114,0.1156269937,-0.0715499699,-0.0020085056,0.0662845458,0.0031047498,0.0391539517,-0.2654491842,-0.0150342533,0.00051192,0.0003611708,-0.0806277223,0.001407515,0.1801005241,-0.0019410453,-0.2455162306,0.0004829669,-0.2526606444,0.0784542478,0.04008023,-0.0368994763,-0.0373517956,0.0075428689,-0.0620705861,0.0081348495,0.1480698442,0.0522923584,0.0143878548,0.1505561783,0.1038975955,-0.0741793759],[0.0237371981,-6.4612e-06,-0.1303926902,0.1639803886,0.0019537085,-0.0835369801,-0.0050734079,-0.0583365486,0.4175280643,0.006908229,0.0003093882,9.23848e-05,0.1307999715,-0.0003846173,-0.2248472629,0.0004106709,0.4151500778,-0.0014874105,0.3004737072,-0.1391059297,-0.0401758294,0.059989046,0.1321001471,-0.0213666146,0.1495502084,-0.0076173162,-0.2154428725,-0.0886246242,-0.0121788614,-0.1277125031,-0.118514034,0.2173660655],[-0.0180818649,0.0004839465,0.124889848,-0.1682149055,-0.0018388739,0.0834773812,0.0060551143,0.0581613249,-0.4111090642,-0.0097675602,-0.0002818013,0.0008798068,-0.1368352624,0.0014211385,0.2198667894,-0.0012334749,-0.3874171745,0.0019341788,-0.2696570629,0.1381585106,0.0398938969,-0.0582240293,-0.1412862726,0.0193351806,-0.148654443,0.0057850008,0.2219316093,0.0870346401,0.0127872457,0.1508688577,0.1317525898,-0.2211212901],[0.0114695924,0.0004861474,0.0764981453,-0.183719797,0.0014171286,-0.0215457624,0.0014720116,0.037634263,-0.0061851621,0.0124084163,-0.000222913,3.7251e-05,0.0491652668,0.0002713559,-0.0257512398,-0.0005106919,0.1330706825,0.0002216396,0.112049725,0.0650889844,0.0443052529,0.0272427897,-0.0276408304,0.00874051,-0.1720446837,-0.0165301131,0.1072270982,0.046039261,0.020712091,0.1616958542,0.0943366154,-0.1203675504],[-0.0056563593,-0.0002953199,-0.081778078,0.1782374156,-0.0008178794,0.0211341287,0.0001477106,-0.0377612993,0.0128512684,-0.0153606671,0.0004726392,0.0007406662,-0.0544072308,0.0013490114,0.0200695509,-0.0003527044,-0.1056274395,0.0004326884,-0.0818425958,-0.066221118,-0.0442149865,-0.0259566749,0.0185722354,-0.0108634128,0.1723504026,0.0142627183,-0.1006684454,-0.0472127862,-0.0213500889,-0.1391046672,-0.0817468434,0.1173266396],[0.0117735815,0.0002942511,-0.1016471005,-0.1420973061,0.0014909612,0.0166246768,0.000207325,0.0190149107,-0.1988268403,0.0027793215,0.000309639,0.000870526,-0.0367538891,0.000476735,0.031247118,0.0006900115,-0.0580856084,0.0019115888,-0.0509863294,-0.0151197807,-0.0100528325,0.0038758599,0.1451653585,0.0107813065,-0.0973046539,0.0034757404,-0.0137405842,-0.0243374541,0.0186296746,-0.2298047357,0.1137469581,0.1293468381],[-0.0059823172,5.92774e-05,0.096449265,0.1380606465,-0.0007007955,-0.0174336944,0.0004839138,-0.019553737,0.2055987165,-0.0058547383,9.00028e-05,1.54286e-05,0.03033829,0.00026507,-0.037308008,-0.0008575456,0.0856035158,-0.0015285131,0.0813123115,0.0141171646,0.0101418771,-0.0023844654,-0.154452452,-0.0119885001,0.0977815649,-0.0060552712,0.0195892845,0.0234235507,-0.0183010158,0.2530602056,-0.1003095793,-0.1330046557]],"b1":[0.1077699491,-0.2383864469,0.8003826768,-0.3092500904,0.0096240562,-0.2723770428,0.0127702492,-0.1963407546,1.5202482731,0.0969292125,-0.2102222168,-0.1038071932,0.3926149584,-0.2396124968,-0.4686826803,0.0092534137,1.131717123,-0.0140311873,1.241774599,-0.5202862529,0.3144353797,0.1698871549,-0.2138619807,-0.1353947156,-0.0668137793,-0.0787603414,-0.0014805077,-0.1491861554,0.0333429521,0.9508774072,-0.5005056456,0.1805554622],"W2":[-0.1216645169,-0.0003049469,1.0456357855,-0.937386093,-0.0117681494,0.7225775204,0.0193830192,0.3286170835,-1.3291403771,-0.0640273796,-0.0006459967,1.89697e-05,-0.5007448354,0.0015655141,1.2582883795,-0.0070392974,-1.3397964304,0.0101711318,-1.2403920168,0.6934130933,0.4280176548,-0.1710064229,-0.7594287231,0.1580952502,-0.8527393837,0.2594831471,0.9491088807,0.4021226217,0.10688584,1.7472051424,0.8156286633,-0.9884066845],"b2":[0.3660400095]};
+// ANN forward pass, identical to the scikit-learn pipeline (median impute + indicator, scaling, one-hot, MLP)
+function isMissing(v){return v===null||v===undefined||v===''||Number.isNaN(+v);}
+function logitDengue(M,x){
+  const v=[];
+  M.numeric.forEach((c,i)=>v.push(isMissing(x[c])?M.median[i]:+x[c]));
+  M.indicator.forEach(i=>v.push(isMissing(x[M.numeric[i]])?1:0));
+  const z=v.map((t,i)=>(t-M.mean[i])/M.scale[i]);
+  M.categorical.forEach((c,i)=>{let val=x[c]; if(val===null||val===undefined||val==='') val=M.mode[i];
+    M.categories[i].forEach(k=>z.push(String(val)===k?1:0));});
+  let o=M.b2[0];
+  for(let j=0;j<M.b1.length;j++){let h=M.b1[j]; for(let i=0;i<z.length;i++) h+=z[i]*M.W1[i][j]; if(h>0) o+=h*M.W2[j];}
+  return o;
+}
+function predictDengue(M,x){return 1/(1+Math.exp(-logitDengue(M,x)));}
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* theme */
+const themeBtn=$('#theme');
+function themeLabel(){themeBtn.setAttribute('aria-label',document.documentElement.dataset.theme==='dark'?'Switch to light mode':'Switch to dark mode');}
+themeBtn.addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}themeLabel();});
+themeLabel();
+
+/* tabs: active section */
+const tabs=$$('.tabs a'), secs=['overview','dengue','work','method','results','data','check'].map(id=>document.getElementById(id));
+const ind=document.getElementById('ind'), bar=document.getElementById('bar'); let lastCur=null, ticking=false;
+function moveInd(a){if(!a||a.classList.contains('cta-tab')){ind.style.opacity=0;return;}
+  ind.style.width=a.offsetWidth+'px';ind.style.transform=`translateX(${a.parentElement.offsetLeft}px)`;ind.style.opacity=1;}
+function activate(force){ticking=false;
+  const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;
+  let cur='overview';for(const s of secs){if(s.getBoundingClientRect().top<=160)cur=s.id;}
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur='check';
+  if(cur===lastCur&&!force)return;lastCur=cur;
+  tabs.forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.setAttribute('aria-current',on?'true':'false');
+    if(on){moveInd(a);const ul=a.closest('.tabs');if(ul.scrollWidth>ul.clientWidth)ul.scrollTo({left:a.parentElement.offsetLeft-ul.clientWidth/2+a.clientWidth/2,behavior:'smooth'});}});}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>activate());}},{passive:true});
+addEventListener('resize',()=>activate(true));
+activate(true);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>activate(true));
+
+/* reveal */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12}):null;
+$$('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
+
+/* waffle */
+(function(){const s=$('#waffle'),cols=34,gap=10;let h='';
+  for(let i=0;i<1018;i++){const c=i%cols,r=Math.floor(i/cols);
+    h+=`<circle cx="${5+c*gap}" cy="${5+r*gap}" r="3.6" style="fill:var(${i<630?'--pos':'--blue'});animation-delay:${(r*28+c*6)}ms"/>`;}
+  s.innerHTML=h;})();
+
+/* districts */
+const DIV={"Dhaka":["Dhaka","Faridpur","Gazipur","Gopalganj","Kishoreganj","Madaripur","Manikganj","Munshiganj","Narayanganj","Narsingdi","Rajbari","Shariatpur","Tangail"],"Chattogram":["Bandarban","Brahmanbaria","Chandpur","Chattogram","Cox's Bazar","Cumilla","Feni","Khagrachhari","Lakshmipur","Noakhali","Rangamati"],"Rajshahi":["Bogura","Chapainawabganj","Joypurhat","Naogaon","Natore","Pabna","Rajshahi","Sirajganj"],"Khulna":["Bagerhat","Chuadanga","Jashore","Jhenaidah","Khulna","Kushtia","Magura","Meherpur","Narail","Satkhira"],"Barishal":["Barguna","Barishal","Bhola","Jhalokati","Patuakhali","Pirojpur"],"Sylhet":["Habiganj","Moulvibazar","Sunamganj","Sylhet"],"Rangpur":["Dinajpur","Gaibandha","Kurigram","Lalmonirhat","Nilphamari","Panchagarh","Rangpur","Thakurgaon"],"Mymensingh":["Jamalpur","Mymensingh","Netrokona","Sherpur"]};
+const sel=$('#district');
+for(const [d,l] of Object.entries(DIV)){const g=document.createElement('optgroup');g.label=d+' Division';l.forEach(x=>g.appendChild(new Option(x,x)));sel.appendChild(g);}
+$$('input[type=range]').forEach(r=>{const o=r.nextElementSibling,u=()=>{o.textContent=r.value;r.setAttribute('aria-valuetext',r.value+' out of 10')};r.addEventListener('input',u);u();});
+
+/* wizard */
+const form=$('#f'), panels=$$('.panel'), err=$('#err'), NAMES_STEP=['About the patient','History and surroundings','Fever','Pain level','First 3 days'];
+const SYM=['early_nausea','early_rash','early_bleeding','early_abdominal_pain','early_fatigue','early_appetite_loss','early_chills','early_diarrhea'];
+const NAMES={age:'Age',gender:'Gender',district:'District',area_type:'Area',ever_dengue:'Dengue before',household_dengue_exposure_14d:'Dengue at home',stagnant_water:'Stagnant water',fever_days:'Days of fever',max_temperature_f:'Highest temperature',headache_severity:'Headache',retro_orbital_pain:'Pain behind the eyes',muscle_pain:'Muscle pain',joint_pain:'Joint pain',vomiting_per_day:'Vomiting per day',early_nausea:'Nausea',early_rash:'Rash',early_bleeding:'Bleeding',early_abdominal_pain:'Abdominal pain',early_fatigue:'Fatigue',early_appetite_loss:'Loss of appetite',early_chills:'Chills',early_diarrhea:'Diarrhoea'};
+const REQ={0:[['age','age (1–100)'],['gender','gender'],['district','district'],['area_type','area']],2:[['fever_days','days of fever (0–16)'],['vomiting_per_day','vomiting per day (0–6)']]};
+let step=0, maxDone=-1;
+const prog=$('#prog'); for(let i=0;i<5;i++){const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.addEventListener('click',()=>{if(i<=maxDone+1)go(i)});prog.appendChild(b);}
+function read(){const fd=new FormData(form),x={};
+  ['age','fever_days','vomiting_per_day','headache_severity','retro_orbital_pain','muscle_pain','joint_pain'].forEach(k=>x[k]=fd.get(k));
+  x.max_temperature_f=fd.get('max_temperature_f')||null;
+  ['gender','area_type','ever_dengue','household_dengue_exposure_14d','stagnant_water','district'].forEach(k=>x[k]=fd.get(k));
+  SYM.forEach(k=>x[k]=form.elements[k].checked?'yes':'no');return x;}
+function bad(k,v){if(k==='age')return !v||+v<1||+v>100||!Number.isInteger(+v);
+  if(k==='fever_days')return v===''||v===null||+v<0||+v>16;
+  if(k==='vomiting_per_day')return v===''||+v<0||+v>6;return !v;}
+function target(k){const el=form.elements[k];return el instanceof RadioNodeList?el[0].closest('.seg'):el;}
+function validate(s){const x=read(),m=(REQ[s]||[]).filter(([k])=>bad(k,x[k]));
+  form.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+  if(m.length){m.forEach(([k])=>target(k).setAttribute('aria-invalid','true'));err.textContent='Please fill in: '+m.map(a=>a[1]).join(', ')+'.';
+    const f=form.elements[m[0][0]];(f instanceof RadioNodeList?f[0]:f).focus();return false;}
+  err.textContent='';return true;}
+function paint(){panels.forEach((p,i)=>p.hidden=i!==step);
+  [...prog.children].forEach((b,i)=>{b.className=i<step||i<=maxDone&&i!==step?'done':(i===step?'cur':'');});
+  $('#stepname').textContent=NAMES_STEP[step];$('#stepcount').textContent=`Step ${step+1} of 5`;
+  $('#back').disabled=step===0;
+  $('#next').firstChild.textContent=step===4?'See result ':'Next ';
+  $$('#mini i').forEach((d,i)=>d.classList.toggle('d',i<=maxDone));
+  $('#announce').textContent=`Step ${step+1} of 5: ${NAMES_STEP[step]}`;}
+function go(i,focus=true){step=i;paint();if(focus)panels[step].querySelector('h3').focus({preventScroll:true});}
+function firstInvalidStep(){for(const s of [0,2]){const x=read();if((REQ[s]||[]).some(([k])=>bad(k,x[k])))return s;}return -1;}
+$('#next').addEventListener('click',()=>{
+  if(!validate(step))return; maxDone=Math.max(maxDone,step);
+  if(step<4){go(step+1);return;}
+  const s=firstInvalidStep(); if(s>=0){go(s);validate(s);return;}
+  maxDone=4; paint(); show(read());
+  const r=$('#result').getBoundingClientRect(); if(r.top<70||r.bottom>innerHeight)$('#result').scrollIntoView({behavior:'smooth',block:'start'});});
+$('#back').addEventListener('click',()=>{if(step>0){err.textContent='';go(step-1);}});
+form.addEventListener('submit',e=>{e.preventDefault();$('#next').click();});
+form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();$('#next').click();}});
+form.addEventListener('input',e=>{const t=e.target.closest('[aria-invalid]');if(t)t.removeAttribute('aria-invalid');});
+$('#clearBtn').addEventListener('click',()=>{form.reset();form.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+  $$('input[type=range]').forEach(r=>r.nextElementSibling.textContent=r.value);maxDone=-1;err.textContent='';$('#out').hidden=true;$('#empty').hidden=false;go(0);});
+
+/* result */
+const PAIN=['headache_severity','retro_orbital_pain','muscle_pain','joint_pain'];
+function fmtVal(k,v){if(PAIN.includes(k))return v+'/10';if(k==='max_temperature_f')return v+' °F';if(k==='fever_days')return v+(+v===1?' day':' days');
+  if(k==='vomiting_per_day')return v+'×/day';if(k==='age')return v+' yrs';if(v==='yes')return 'Yes';if(v==='no')return 'No';if(v==='unknown')return 'Not sure';
+  if(v==='semi_urban')return 'Semi-urban';return String(v).charAt(0).toUpperCase()+String(v).slice(1);}
+function why(x){const base=logitDengue(MODEL,x),out=[];
+  for(const k of Object.keys(NAMES)){const y={...x},ni=MODEL.numeric.indexOf(k),ci=MODEL.categorical.indexOf(k);
+    if(ni>=0){if(x[k]===null||x[k]==='')continue;if(+x[k]===MODEL.median[ni])continue;y[k]=MODEL.median[ni];}
+    else{if(x[k]===MODEL.mode[ci])continue;y[k]=MODEL.mode[ci];}
+    out.push([k,base-logitDengue(MODEL,y)]);}
+  return out.filter(a=>Math.abs(a[1])>.15).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);}
+function show(x){const p=predictDengue(MODEL,x),pct=p*100,pos=p>=.5;
+  $('#empty').hidden=true;$('#out').hidden=false;
+  $('#pct').textContent=(pct>=99.9?'>99.9':pct<.1?'<0.1':pct.toFixed(1))+'%';
+  const ring=$('#ring');ring.style.stroke=pos?'var(--pos)':'var(--blue)';ring.style.strokeDashoffset=314.16;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ring.style.strokeDashoffset=(314.16*(1-Math.max(.005,p))).toFixed(1)));
+  const b=$('#badge');b.className='badge '+(pos?'pos':'neg');b.textContent=pos?'▲ Dengue likely':'▼ Dengue unlikely';
+  $('#msg').textContent=pos?'These answers look like those of dengue-positive patients in our data. Please see a doctor and take an NS1 or other dengue test.'
+    :'These answers look more like those of dengue-negative patients in our data. A fever can still be dengue: see a doctor if it continues or gets worse.';
+  const w=why(x);$('#why').innerHTML=w.length?w.map(([k,d])=>`<li><span class="a ${d>0?'up':'dn'}" aria-hidden="true">${d>0?'▲':'▼'}</span>${NAMES[k]}<span class="v">${fmtVal(k,x[k])}</span><span class="sr">${d>0?', raised the chance':', lowered the chance'}</span></li>`).join(''):'<li>No single answer stood out.</li>';}
+
+/* examples */
+const EX=[{age:29,gender:'male',district:'Dhaka',area_type:'urban',ever_dengue:'yes',household_dengue_exposure_14d:'yes',stagnant_water:'unknown',fever_days:5,max_temperature_f:104,headache_severity:10,retro_orbital_pain:6,muscle_pain:9,joint_pain:5,vomiting_per_day:3,early_nausea:'yes',early_rash:'no',early_bleeding:'no',early_abdominal_pain:'no',early_fatigue:'yes',early_appetite_loss:'yes',early_chills:'no',early_diarrhea:'yes'},
+ {age:28,gender:'male',district:'Dhaka',area_type:'urban',ever_dengue:'no',household_dengue_exposure_14d:'no',stagnant_water:'no',fever_days:6,max_temperature_f:103,headache_severity:5,retro_orbital_pain:0,muscle_pain:5,joint_pain:10,vomiting_per_day:0,early_nausea:'yes',early_rash:'yes',early_bleeding:'no',early_abdominal_pain:'no',early_fatigue:'yes',early_appetite_loss:'yes',early_chills:'no',early_diarrhea:'no'}];
+$$('[data-ex]').forEach(btn=>btn.addEventListener('click',()=>{const x=EX[+btn.dataset.ex];
+  for(const [k,v] of Object.entries(x)){const el=form.elements[k];if(SYM.includes(k)){el.checked=v==='yes';continue;}
+    if(el instanceof RadioNodeList){el.value=v;continue;}el.value=String(v);if(el.type==='range')el.nextElementSibling.textContent=v;}
+  form.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));err.textContent='';
+  maxDone=4;go(4,false);show(read());}));
+
+/* charts */
+function bars(id,rows,max,hl){const box=document.getElementById(id);
+  rows.forEach(([l,sub,v],i)=>{const d=document.createElement('div');d.className='bar';d.tabIndex=0;d.setAttribute('role','img');
+    d.setAttribute('aria-label',`${l}${sub?', '+sub:''}: ${v.toFixed(3)}`);d.title=`${l}: ${v.toFixed(3)}`;
+    d.innerHTML=`<span class="lbl" aria-hidden="true">${l}${sub?`<small>${sub}</small>`:''}</span><span class="track" aria-hidden="true"><i class="${hl.includes(i)?'on':''}" style="width:${v/max*100}%;transition-delay:${i*90}ms"></i></span><span class="val" aria-hidden="true">${v.toFixed(3)}</span>`;
+    box.appendChild(d);});}
+bars('auc',[['All 22 answers','',.994],['S1 · 18 answers','no fever days, temperature, fatigue, appetite loss',.978],['S2 · 14 answers','also no pain ratings',.858],['S3 · 7 answers','background facts only',.565]],1,[0]);
+bars('shap',[['Max temperature','',.0876],['Loss of appetite','',.0833],['Headache','',.0832],['Fatigue','',.0488],['Muscle pain','',.0486],['Pain behind eyes','',.0350],['Vomiting per day','',.0340],['Gender','',.0113]],.0876,[0,1,2]);
+paint();
+</script>
+</body>
+</html>

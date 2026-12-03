@@ -6,7 +6,7 @@
 
 A one-page website that explains an open dengue study from Bangladesh and lets anyone try the trained model. The model runs entirely in the browser.
 
-[![Live site](https://img.shields.io/badge/Live_site-Visit_site-0E7C7B?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://YOUR-PROJECT.vercel.app)
+[![Live site](https://img.shields.io/badge/Live_site-Visit_site-0E7C7B?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://dengue-ml-website.vercel.app)
 [![Code](https://img.shields.io/badge/Model_code-dengue--symptom--ml-181717?style=for-the-badge&logo=github&logoColor=white&labelColor=555555)](https://github.com/Niazul11/dengue-symptom-ml)
 [![Dataset](https://img.shields.io/badge/Dataset-Mendeley_Data-9B4F96?style=for-the-badge&logo=mendeley&logoColor=white&labelColor=555555)](https://doi.org/10.17632/t2h5528tc4.1)
 

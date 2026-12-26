@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dengue ML · Early dengue, from symptoms alone</title>
-<meta name="description" content="Machine learning that estimates the chance of dengue from answers patients can give: an open dataset of 1,018 responses, five models, honest evaluation and a symptom check that runs in your browser.">
+<title>Dengue ML · Symptom-based early detection of dengue</title>
+<meta name="description" content="An open dengue study from Bangladesh: 1,018 interview responses, five machine learning models, an evaluation that reports recall and spectrum bias, and a research demo of the trained model. Not a diagnostic tool.">
 <meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563A8'/%3E%3Cpath d='M16 7c3.4 4.4 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C10.4 14.6 12.6 11.4 16 7z' fill='%23fff'/%3E%3C/svg%3E">
@@ -298,7 +298,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <li><a href="#method">Method</a></li>
     <li><a href="#results">Results</a></li>
     <li><a href="#data">Data</a></li>
-    <li><a href="#check" class="cta-tab">Check dengue</a></li>
+    <li><a href="#check" class="cta-tab">Model demo</a></li>
     <li class="ind" aria-hidden="true" id="ind"></li>
   </ul>
 </nav>
@@ -309,16 +309,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="hero-grid">
       <div>
         <span class="kicker rise"><b>OPEN DATA</b>1,018 patients, Dhaka</span>
-        <h1 class="rise" style="--d:.08s"><span class="nw">Early dengue, from</span> <span class="u">symptoms alone<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 50 2, 120 2, 198 7"/></svg></span></h1>
-        <p class="lead rise" style="--d:.16s">In its first days, dengue looks like many other fevers, and a lab test is not always close by. We interviewed 1,018 patients at Dhaka Medical College Hospital and trained models to estimate the chance of dengue from their answers alone, with no blood test.</p>
+        <h1 class="rise" style="--d:.08s"><span class="nw">Symptom-based early</span> detection of <span class="u">dengue<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 50 2, 120 2, 198 7"/></svg></span></h1>
+        <p class="lead rise" style="--d:.16s">In its first days, dengue looks like many other fevers. We interviewed 1,018 patients at Dhaka Medical College Hospital after their dengue test result was known, and trained five models to separate positive from negative patients using only their answers. The scores describe how well reported symptoms separate known results, not accuracy before a test.</p>
         <div class="btns rise" style="--d:.24s">
-          <a class="btn btn-primary" href="#check">Check dengue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn-ghost" href="#results">See the results</a>
+          <a class="btn btn-primary" href="#results">See the results <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="#check">Open the model demo</a>
         </div>
       </div>
       <figure class="card waffle rise" style="--d:.2s">
         <p class="wt">1,018 patients, one dot each</p>
-        <p class="ws">Everyone in the study was tested for dengue.</p>
+        <p class="ws">Positive patients were ward inpatients; negative patients were outpatients.</p>
         <svg id="waffle" viewBox="0 0 340 300" role="img" aria-label="Dot chart of 1,018 patients: 630 tested positive for dengue and 388 tested negative."></svg>
         <figcaption class="legend"><span><i style="background:var(--pos)"></i>630 dengue positive</span><span><i style="background:var(--blue)"></i>388 dengue negative</span></figcaption>
       </figure>
@@ -326,7 +326,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="card kpis rise" style="--d:.32s">
       <div class="kpi"><b>1,018</b><span>patient responses, open data</span></div>
       <div class="kpi"><b>22</b><span>questions, no blood test</span></div>
-      <div class="kpi"><b>99.15%</b><span>recall: 1 of 118 cases missed</span></div>
+      <div class="kpi"><b>99.15%</b><span>recall: 1 of 118 held-out cases missed</span></div>
       <div class="kpi"><b>0.994</b><span>AUC, nested cross-validation</span></div>
     </div>
   </div>
@@ -337,9 +337,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="sec-head reveal"><p class="idx">01<span>Dengue</span></p>
       <div><h2>A fast-spreading fever that is easy to miss early</h2><p class="lead">Dengue is a viral infection spread by Aedes mosquitoes. In the first days it looks like flu or other fevers, and tests such as NS1 or RT-PCR are not available everywhere.</p></div></div>
     <div class="bento reveal">
-      <div class="card b span2 keep"><div class="big">321,179</div><p style="margin-top:12px">people hospitalised with dengue in Bangladesh in 2023, the worst year on record.</p><p class="src">DGHS, via bdnews24</p></div>
-      <div class="card b span2 keep"><div class="big">1,705</div><p style="margin-top:12px">deaths from dengue in 2023.</p><p class="src">DGHS, via bdnews24</p></div>
-      <div class="card b span2 keep"><div class="big">128,000+</div><p style="margin-top:12px">dengue cases in Bangladesh in 2026 by late October.</p><p class="src">DGHS, 27 October 2026</p></div>
+      <div class="card b span2 keep"><div class="big">321,179</div><p style="margin-top:12px">reported dengue cases in Bangladesh in 2023, the worst year on record.</p><p class="src">Sharif et al., Frontiers in Microbiology, 2024</p></div>
+      <div class="card b span2 keep"><div class="big">1,705</div><p style="margin-top:12px">deaths from dengue in 2023.</p><p class="src">Sharif et al., Frontiers in Microbiology, 2024</p></div>
+      <div class="card b span2 keep"><div class="big">128,000+</div><p style="margin-top:12px">dengue cases in Bangladesh in 2026 by late October.</p><p class="src">All India Radio News, 27 October 2026</p></div>
       <div class="card b span3"><h3>Common symptoms</h3><p>High fever, usually for 2 to 7 days, with some of these:</p>
         <div class="chips"><span class="chip">Severe headache</span><span class="chip">Pain behind the eyes</span><span class="chip">Muscle and joint pain</span><span class="chip">Nausea, vomiting</span><span class="chip">Rash</span><span class="chip">Loss of appetite</span><span class="chip">Fatigue</span></div></div>
       <div class="card b span3 warn"><h3>Warning signs: get care at once</h3><p>These often appear after the fever goes down:</p>
@@ -356,7 +356,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <table class="cmp">
         <caption class="sr">Research gaps and how this project addresses them</caption>
         <thead><tr><th scope="col">Gap</th><th scope="col">Earlier studies</th><th scope="col">This project</th></tr></thead>
-        <tbody><tr><th scope="row">Need for lab tests</th><td>Many patient-level models need blood values (platelet, WBC)</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Uses only patient interview answers</td></tr><tr><th scope="row">Coarse symptom coding</th><td>Symptoms mostly recorded as yes/no</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Pain scored on a 0–10 scale</td></tr><tr><th scope="row">Few open questionnaire data</th><td>Open datasets mostly include blood test values</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Open questionnaire-only dataset of 1,018 responses</td></tr><tr><th scope="row">Leakage risk rarely discussed</th><td>Little detail on how data leakage was prevented</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Grouped split; preprocessing learned inside training data</td></tr><tr><th scope="row">Answer timing rarely discussed</th><td>Few studies report when answers were given</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Sensitivity tests and a negative control</td></tr></tbody>
+        <tbody><tr><th scope="row">Need for lab tests</th><td>Many patient-level models need blood values (platelet, WBC)</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Uses only patient interview answers</td></tr><tr><th scope="row">Coarse symptom coding</th><td>Symptoms mostly recorded as yes/no</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Pain scored on a 0–10 scale</td></tr><tr><th scope="row">Few open questionnaire data</th><td>Open datasets mostly include blood test values</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Open questionnaire-only dataset of 1,018 responses</td></tr><tr><th scope="row">Leakage risk rarely discussed</th><td>Little detail on how data leakage was prevented</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Grouped split; preprocessing learned inside training data</td></tr><tr><th scope="row">Answer timing rarely discussed</th><td>Few studies report when answers were given</td><td class="ours"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Timing stated openly, with reduced question sets and a negative control</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -365,13 +365,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section id="method">
   <div class="wrap">
     <div class="sec-head reveal"><p class="idx">03<span>Method</span></p>
-      <div><h2>From hospital interviews to a tested model</h2><p class="lead">Every step was planned before modelling, and all preprocessing was learned from training data only.</p></div></div>
+      <div><h2>From hospital interviews to a tested model</h2><p class="lead">The main models followed a saved analysis plan, and all preprocessing was learned from training data only. The sensitivity tests were added later and are exploratory.</p></div></div>
     <ol class="steps reveal">
-      <li class="card step"><h3>Collect</h3><p>Bilingual questionnaire at the DMCH dengue ward, with verbal consent.</p><small>30 Jul – 12 Oct 2026</small></li>
+      <li class="card step"><h3>Collect</h3><p>Bilingual questionnaire at the DMCH dengue ward and dengue testing area, after the test result was known, with verbal consent.</p><small>30 Jul – 12 Oct 2026</small></li>
       <li class="card step"><h3>Clean</h3><p>Written cleaning rules; data published on Mendeley Data.</p><small>22 questions + result</small></li>
       <li class="card step"><h3>Split</h3><p>Grouped split, so near-identical answers never sit on both sides.</p><small>820 train · 198 test</small></li>
-      <li class="card step"><h3>Train</h3><p>Decision Tree, Random Forest, XGBoost, LightGBM and ANN, tuned with 5-fold CV.</p><small>ANN set as main</small></li>
-      <li class="card step"><h3>Test &amp; check</h3><p>One held-out test, then nested CV, sensitivity tests and SHAP.</p><small>5 folds × 3 repeats</small></li>
+      <li class="card step"><h3>Train</h3><p>Decision Tree, Random Forest, XGBoost, LightGBM and ANN, tuned with 5-fold CV.</p><small>ANN chosen by cross-validation</small></li>
+      <li class="card step"><h3>Test &amp; check</h3><p>Held-out test, then nested CV, sensitivity tests and SHAP.</p><small>5 folds × 3 repeats</small></li>
     </ol>
   </div>
 </section>
@@ -379,7 +379,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section id="results">
   <div class="wrap">
     <div class="sec-head reveal"><p class="idx">04<span>Results</span></p>
-      <div><h2>Strong scores, checked honestly</h2><p class="lead">XGBoost, LightGBM and the ANN scored highest on the 198 held-out responses. The ANN was chosen as the main model before testing because it was the most stable in cross-validation.</p></div></div>
+      <div><h2>High scores, to be read with care</h2><p class="lead">XGBoost, LightGBM and the ANN scored highest on the 198 held-out responses and made the same two errors. The ANN was chosen as the main model by cross-validation, where it had the highest F1 and the smallest spread. The held-out responses had also been seen during earlier development.</p></div></div>
     <div class="bento">
       <div class="card tbl span4 reveal" tabindex="0" role="region" aria-label="Model results table">
         <table><caption>Held-out test, 198 responses (%)</caption>
@@ -392,12 +392,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <thead><tr><th scope="col"><span class="sr">Actual result</span></th><th scope="col">Model: dengue</th><th scope="col">Model: not dengue</th></tr></thead>
           <tbody>
             <tr><th scope="row">Tested +</th><td class="ok"><b>117</b><span>found</span></td><td class="bad"><b>1</b><span>missed</span></td></tr>
-            <tr><th scope="row">Tested −</th><td class="bad"><b>1</b><span>false alarm</span></td><td class="ok"><b>79</b><span>cleared</span></td></tr>
+            <tr><th scope="row">Tested −</th><td class="bad"><b>1</b><span>false alarm</span></td><td class="ok"><b>79</b><span>correct</span></td></tr>
           </tbody></table>
         <p class="note">Recall 99.15% · specificity 98.75%</p>
       </div>
-      <div class="card b span3 reveal"><h3>Reliability check</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">ANN, nested cross-validation on all 1,018 responses. AUC: 1.0 is perfect, 0.5 is guessing.</p>
-        <div class="bars" id="auc"></div><p class="note">Symptoms carry real signal, but part of the high score may come from answers affected by recall.</p></div>
+      <div class="card b span3 reveal"><h3>How much depends on recalled answers</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">ANN, nested cross-validation on all 1,018 responses. AUC: 1.0 is perfect, 0.5 is guessing.</p>
+        <div class="bars" id="auc"></div><p class="note">Without the answers most open to recall after diagnosis, and without the pain ratings, the AUC falls to 0.858. The high score depends strongly on those answers.</p></div>
       <div class="card b span3 reveal"><h3>What the model relies on most</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">Mean SHAP value per answer, ANN, held-out responses.</p>
         <div class="bars" id="shap"></div></div>
     </div>
@@ -420,7 +420,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card b span6"><h3>Limitations</h3>
         <ul style="margin:10px 0 0 18px;display:grid;gap:6px">
           <li>Data come from one hospital and one season; most patients were male and from urban areas.</li>
-          <li>Patients already knew their test result when interviewed, so recall may affect some answers.</li>
+          <li>All patients already knew their test result when interviewed, so recall may have shaped their answers.</li><li>Positive patients were ward inpatients and negative patients were outpatients, so part of the difference may reflect severity and care setting.</li><li>Outpatients reported their own test results, and the type of test was not recorded.</li><li>The probabilities of the ANN are too extreme and would need recalibration before any use.</li>
           <li>The model has not yet been tested on new patients at other hospitals.</li></ul></div>
     </div>
   </div>
@@ -428,8 +428,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <section id="check">
   <div class="wrap">
-    <div class="sec-head reveal"><p class="idx">06<span>Check dengue</span></p>
-      <div><h2>Five short steps to an estimate</h2><p class="lead">Answer a few questions about the illness. The trained ANN runs in your browser, so nothing you enter is sent or saved.</p></div></div>
+    <div class="sec-head reveal"><p class="idx">06<span>Model demo</span></p>
+      <div><h2>See how the model responds</h2><p class="lead">This demo is for research and teaching. <b>It cannot tell you whether you have dengue.</b> It shows how the trained ANN scores a set of answers. It runs in your browser, so nothing you enter is sent or saved.</p></div></div>
     <div class="check-grid">
       <form class="card wiz" id="f" novalidate aria-describedby="disc">
         <div class="wiz-top"><span class="label-sm" id="stepname" style="margin:0">About the patient</span><span class="count" id="stepcount">Step 1 of 5</span></div>
@@ -438,12 +438,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="panel" data-step="0">
           <h3 tabindex="-1">About the patient <span class="bn" lang="bn">রোগীর তথ্য</span></h3><p class="sub">Basic details.</p>
           <div class="row">
-            <div class="f"><label for="age">Age<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">বয়স</span></label><input id="age" name="age" type="number" inputmode="numeric" min="1" max="100" placeholder="e.g. 28" required></div>
+            <div class="f"><label for="age">Age<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">বয়স</span></label><input id="age" name="age" type="number" inputmode="numeric" min="14" max="71" placeholder="14–71" required></div>
             <div class="f"><span class="lab" id="g-l">Gender<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">লিঙ্গ</span></span>
               <div class="seg" role="radiogroup" aria-labelledby="g-l" aria-required="true"><label><input type="radio" name="gender" value="male"><span>Male</span></label><label><input type="radio" name="gender" value="female"><span>Female</span></label></div></div>
             <div class="f"><label for="district">District<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">জেলা</span></label>
               <select id="district" name="district" aria-describedby="d-h" required><option value="">Select district</option></select>
-              <p class="hint" id="d-h">Choose from all 64 districts. Study patients came from 18 of them; for any other district, the estimate relies on your remaining answers.</p></div>
+              <p class="hint" id="d-h">Choose from all 64 districts. Study patients came from 18 of them; for any other district, the score relies on the remaining answers.</p></div>
             <div class="f"><span class="lab" id="a-l">Area<span class="req" aria-hidden="true">*</span><span class="bn" lang="bn">এলাকা</span></span>
               <div class="seg" role="radiogroup" aria-labelledby="a-l" aria-required="true"><label><input type="radio" name="area_type" value="urban"><span>Urban</span></label><label><input type="radio" name="area_type" value="semi_urban"><span>Semi-urban</span></label><label><input type="radio" name="area_type" value="rural"><span>Rural</span></label></div></div>
           </div>
@@ -454,7 +454,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <div class="row">
             <div class="f"><span class="lab" id="e-l">Had dengue before?<span class="bn" lang="bn">আগে ডেঙ্গু হয়েছিল?</span></span>
               <div class="seg" role="radiogroup" aria-labelledby="e-l"><label><input type="radio" name="ever_dengue" value="yes"><span>Yes</span></label><label><input type="radio" name="ever_dengue" value="no" checked><span>No</span></label></div></div>
-            <div class="f"><span class="lab" id="h-l">Dengue at home, last 14 days?<span class="bn" lang="bn">গত ১৪ দিনে বাসায় কারো ডেঙ্গু?</span></span>
+            <div class="f"><span class="lab" id="h-l">Dengue at home or nearby, last 14 days?<span class="bn" lang="bn">গত ১৪ দিনে পরিবারে বা আশেপাশে কারও ডেঙ্গু?</span></span>
               <div class="seg" role="radiogroup" aria-labelledby="h-l"><label><input type="radio" name="household_dengue_exposure_14d" value="yes"><span>Yes</span></label><label><input type="radio" name="household_dengue_exposure_14d" value="no" checked><span>No</span></label><label><input type="radio" name="household_dengue_exposure_14d" value="unknown"><span>Not sure</span></label></div></div>
             <div class="f"><span class="lab" id="w-l">Stagnant water near home?<span class="bn" lang="bn">বাসার কাছে জমে থাকা পানি?</span></span>
               <div class="seg" role="radiogroup" aria-labelledby="w-l"><label><input type="radio" name="stagnant_water" value="yes"><span>Yes</span></label><label><input type="radio" name="stagnant_water" value="no" checked><span>No</span></label><label><input type="radio" name="stagnant_water" value="unknown"><span>Not sure</span></label></div></div>
@@ -487,7 +487,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <label class="chk"><input type="checkbox" name="early_nausea">Nausea<span class="bn" lang="bn">বমি বমি ভাব</span></label>
             <label class="chk"><input type="checkbox" name="early_rash">Rash<span class="bn" lang="bn">র‍্যাশ</span></label>
             <label class="chk"><input type="checkbox" name="early_bleeding">Bleeding<span class="bn" lang="bn">রক্তপাত</span></label>
-            <label class="chk"><input type="checkbox" name="early_abdominal_pain">Abdominal pain<span class="bn" lang="bn">পেটে ব্যথা</span></label>
+            <label class="chk"><input type="checkbox" name="early_abdominal_pain">Severe abdominal pain<span class="bn" lang="bn">তীব্র পেটে ব্যথা</span></label>
             <label class="chk"><input type="checkbox" name="early_fatigue">Fatigue<span class="bn" lang="bn">ক্লান্তি</span></label>
             <label class="chk"><input type="checkbox" name="early_appetite_loss">Loss of appetite<span class="bn" lang="bn">খাবারে অরুচি</span></label>
             <label class="chk"><input type="checkbox" name="early_chills">Chills<span class="bn" lang="bn">কাঁপুনি</span></label>
@@ -506,21 +506,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
       <aside class="side" aria-label="Result">
         <div class="card result" id="result" aria-live="polite">
-          <p class="label-sm">Result</p>
-          <div class="empty" id="empty"><span>Complete the five steps to see the estimate.</span><div class="dotsrow" id="mini" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <p class="label-sm">Model output</p>
+          <div class="empty" id="empty"><span>Complete the five steps to see the model score.</span><div class="dotsrow" id="mini" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
           <div id="out" hidden>
             <div class="gauge">
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="12"/><circle class="ring" id="ring" cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/></svg>
-              <div><div class="pct" id="pct">0%</div><div class="lbl">estimated chance of dengue</div></div>
+              <div><div class="pct" id="pct">0</div><div class="lbl">model score out of 100, not your chance of having dengue</div></div>
             </div>
             <span class="badge" id="badge"></span>
             <p class="msg" id="msg"></p>
-            <div class="why"><h3 class="wh">Answers that moved the estimate most</h3><ul id="why"></ul><p>Compared with a typical patient in our data. ▲ towards dengue, ▼ away from it.</p></div>
+            <div class="why"><h3 class="wh">Answers that moved the score most</h3><ul id="why"></ul><p>Compared with a typical patient in our data. ▲ towards the positive group, ▼ away from it.</p></div>
           </div>
         </div>
-        <div class="card ex"><h3>Try a real test patient</h3><p>Answers of two people from the 198 held-out responses.</p>
-          <div class="btns"><button class="btn btn-ghost btn-sm" type="button" data-ex="0">Patient A · tested positive</button><button class="btn btn-ghost btn-sm" type="button" data-ex="1">Patient B · tested negative</button></div></div>
-        <div class="disclaimer warn" id="disc"><b>Research tool, not a diagnosis.</b>The model was trained on one hospital’s data and has not been tested on new patients elsewhere. If you have a fever, see a doctor and take a dengue test. Seek care at once for any warning sign.</div>
+        <div class="card ex"><h3>Load an example</h3><p>Two anonymous held-out records from the open dataset.</p>
+          <div class="btns"><button class="btn btn-ghost btn-sm" type="button" data-ex="0">Example A · tested positive</button><button class="btn btn-ghost btn-sm" type="button" data-ex="1">Example B · tested negative</button></div></div>
+        <div class="disclaimer warn" id="disc"><b>Research demo, not a diagnosis.</b>The model learned from patients at one hospital who already knew their test result, and it has not been tested on new patients. A low score does not rule out dengue. If you have a fever, see a doctor and take a dengue test. Seek care at once for any warning sign.</div>
       </aside>
     </div>
   </div>
@@ -590,8 +590,8 @@ $$('input[type=range]').forEach(r=>{const o=r.nextElementSibling,u=()=>{o.textCo
 /* wizard */
 const form=$('#f'), panels=$$('.panel'), err=$('#err'), NAMES_STEP=['About the patient','History and surroundings','Fever','Pain level','First 3 days'];
 const SYM=['early_nausea','early_rash','early_bleeding','early_abdominal_pain','early_fatigue','early_appetite_loss','early_chills','early_diarrhea'];
-const NAMES={age:'Age',gender:'Gender',district:'District',area_type:'Area',ever_dengue:'Dengue before',household_dengue_exposure_14d:'Dengue at home',stagnant_water:'Stagnant water',fever_days:'Days of fever',max_temperature_f:'Highest temperature',headache_severity:'Headache',retro_orbital_pain:'Pain behind the eyes',muscle_pain:'Muscle pain',joint_pain:'Joint pain',vomiting_per_day:'Vomiting per day',early_nausea:'Nausea',early_rash:'Rash',early_bleeding:'Bleeding',early_abdominal_pain:'Abdominal pain',early_fatigue:'Fatigue',early_appetite_loss:'Loss of appetite',early_chills:'Chills',early_diarrhea:'Diarrhoea'};
-const REQ={0:[['age','age (1–100)'],['gender','gender'],['district','district'],['area_type','area']],2:[['fever_days','days of fever (0–16)'],['vomiting_per_day','vomiting per day (0–6)']]};
+const NAMES={age:'Age',gender:'Gender',district:'District',area_type:'Area',ever_dengue:'Dengue before',household_dengue_exposure_14d:'Dengue at home or nearby',stagnant_water:'Stagnant water',fever_days:'Days of fever',max_temperature_f:'Highest temperature',headache_severity:'Headache',retro_orbital_pain:'Pain behind the eyes',muscle_pain:'Muscle pain',joint_pain:'Joint pain',vomiting_per_day:'Vomiting per day',early_nausea:'Nausea',early_rash:'Rash',early_bleeding:'Bleeding',early_abdominal_pain:'Severe abdominal pain',early_fatigue:'Fatigue',early_appetite_loss:'Loss of appetite',early_chills:'Chills',early_diarrhea:'Diarrhoea'};
+const REQ={0:[['age','age (14–71, the range in the study)'],['gender','gender'],['district','district'],['area_type','area']],2:[['fever_days','days of fever (0–16)'],['vomiting_per_day','vomiting per day (0–6)']]};
 let step=0, maxDone=-1;
 const prog=$('#prog'); for(let i=0;i<5;i++){const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.addEventListener('click',()=>{if(i<=maxDone+1)go(i)});prog.appendChild(b);}
 function read(){const fd=new FormData(form),x={};
@@ -599,7 +599,7 @@ function read(){const fd=new FormData(form),x={};
   x.max_temperature_f=fd.get('max_temperature_f')||null;
   ['gender','area_type','ever_dengue','household_dengue_exposure_14d','stagnant_water','district'].forEach(k=>x[k]=fd.get(k));
   SYM.forEach(k=>x[k]=form.elements[k].checked?'yes':'no');return x;}
-function bad(k,v){if(k==='age')return !v||+v<1||+v>100||!Number.isInteger(+v);
+function bad(k,v){if(k==='age')return !v||+v<14||+v>71||!Number.isInteger(+v);
   if(k==='fever_days')return v===''||v===null||+v<0||+v>16;
   if(k==='vomiting_per_day')return v===''||+v<0||+v>6;return !v;}
 function target(k){const el=form.elements[k];return el instanceof RadioNodeList?el[0].closest('.seg'):el;}
@@ -643,13 +643,13 @@ function why(x){const base=logitDengue(MODEL,x),out=[];
   return out.filter(a=>Math.abs(a[1])>.15).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);}
 function show(x){const p=predictDengue(MODEL,x),pct=p*100,pos=p>=.5;
   $('#empty').hidden=true;$('#out').hidden=false;
-  $('#pct').textContent=(pct>=99.9?'>99.9':pct<.1?'<0.1':pct.toFixed(1))+'%';
+  $('#pct').textContent=pct>99?'>99':pct<1?'<1':String(Math.round(pct));
   const ring=$('#ring');ring.style.stroke=pos?'var(--pos)':'var(--blue)';ring.style.strokeDashoffset=314.16;
   requestAnimationFrame(()=>requestAnimationFrame(()=>ring.style.strokeDashoffset=(314.16*(1-Math.max(.005,p))).toFixed(1)));
-  const b=$('#badge');b.className='badge '+(pos?'pos':'neg');b.textContent=pos?'▲ Dengue likely':'▼ Dengue unlikely';
-  $('#msg').textContent=pos?'These answers look like those of dengue-positive patients in our data. Please see a doctor and take an NS1 or other dengue test.'
-    :'These answers look more like those of dengue-negative patients in our data. A fever can still be dengue: see a doctor if it continues or gets worse.';
-  const w=why(x);$('#why').innerHTML=w.length?w.map(([k,d])=>`<li><span class="a ${d>0?'up':'dn'}" aria-hidden="true">${d>0?'▲':'▼'}</span>${NAMES[k]}<span class="v">${fmtVal(k,x[k])}</span><span class="sr">${d>0?', raised the chance':', lowered the chance'}</span></li>`).join(''):'<li>No single answer stood out.</li>';}
+  const b=$('#badge');b.className='badge '+(pos?'pos':'neg');b.textContent=pos?'▲ Closer to the positive group':'▼ Closer to the negative group';
+  $('#msg').textContent=pos?'These answers look more like those of the dengue-positive inpatients in our data. Only a dengue test can show whether it is dengue: see a doctor and get tested.'
+    :'These answers look more like those of the dengue-negative outpatients in our data. This does not rule out dengue: if you have a fever, see a doctor and get tested.';
+  const w=why(x);$('#why').innerHTML=w.length?w.map(([k,d])=>`<li><span class="a ${d>0?'up':'dn'}" aria-hidden="true">${d>0?'▲':'▼'}</span>${NAMES[k]}<span class="v">${fmtVal(k,x[k])}</span><span class="sr">${d>0?', raised the score':', lowered the score'}</span></li>`).join(''):'<li>No single answer stood out.</li>';}
 
 /* examples */
 const EX=[{age:29,gender:'male',district:'Dhaka',area_type:'urban',ever_dengue:'yes',household_dengue_exposure_14d:'yes',stagnant_water:'unknown',fever_days:5,max_temperature_f:104,headache_severity:10,retro_orbital_pain:6,muscle_pain:9,joint_pain:5,vomiting_per_day:3,early_nausea:'yes',early_rash:'no',early_bleeding:'no',early_abdominal_pain:'no',early_fatigue:'yes',early_appetite_loss:'yes',early_chills:'no',early_diarrhea:'yes'},

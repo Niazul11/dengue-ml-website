@@ -1,6 +1,6 @@
 """End-to-end checks for index.html.
 
-Covers: model output against scikit-learn, navigation, the five-step check,
+Covers: model output against scikit-learn, navigation, the five-step demo,
 theme, layout at five widths, and an axe-core accessibility audit.
 
 Setup (once):
@@ -48,7 +48,7 @@ async def main():
         check("In-page links have targets", not missing, str(missing))
         check("64 districts listed", await page.evaluate("document.querySelectorAll('#district option').length-1") == 64)
 
-        for sec, name in [("dengue", "Dengue"), ("work", "Our work"), ("results", "Results"), ("check", "Check dengue")]:
+        for sec, name in [("dengue", "Dengue"), ("work", "Our work"), ("results", "Results"), ("check", "Model demo")]:
             await page.evaluate(f"document.documentElement.style.scrollBehavior='auto';"
                                 f"document.getElementById('{sec}').scrollIntoView();dispatchEvent(new Event('scroll'))")
             await page.wait_for_timeout(450)
@@ -72,13 +72,13 @@ async def main():
         await page.click("#next")
         await page.click("#next")
         await page.wait_for_timeout(300)
-        check("Five-step check gives a result", blocked == "Step 3 of 5" and await page.is_visible("#out"))
+        check("Five-step demo gives a result", blocked == "Step 3 of 5" and await page.is_visible("#out"))
 
         await page.click('[data-ex="0"]')
         a = await page.text_content("#pct")
         await page.click('[data-ex="1"]')
         b = await page.text_content("#pct")
-        check("Example patients A and B", a == ">99.9%" and b == "<0.1%", f"A {a}, B {b}")
+        check("Examples A and B", a == ">99" and b == "<1", f"A {a}, B {b}")
 
         await page.click("#clearBtn")
         check("Start over resets", await page.is_hidden("#out") and await page.input_value("#age") == "")

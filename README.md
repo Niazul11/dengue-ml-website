@@ -2,9 +2,9 @@
 
 # Dengue ML
 
-**Early dengue, from symptoms alone**
+**Symptom-based early detection of dengue: an open study from Bangladesh**
 
-A one-page website that explains an open dengue study from Bangladesh and lets anyone try the trained model. The model runs entirely in the browser.
+A one-page website that explains the study and shows how the trained model responds to a set of answers. The model runs entirely in the browser.
 
 [![Live site](https://img.shields.io/badge/Live_site-Visit_site-0E7C7B?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://dengue-ml-website.vercel.app)
 [![Code](https://img.shields.io/badge/Model_code-dengue--symptom--ml-181717?style=for-the-badge&logo=github&logoColor=white&labelColor=555555)](https://github.com/Niazul11/dengue-symptom-ml)
@@ -30,25 +30,25 @@ A one-page website that explains an open dengue study from Bangladesh and lets a
   <img src="assets/preview-dark.png" alt="Home section in dark mode" width="49%">
 </p>
 <p align="center">
-  <img src="assets/preview-check.png" alt="Five-step dengue check showing an estimate and the answers that moved it" width="80%">
+  <img src="assets/preview-check.png" alt="Five-step model demo showing the model score and the answers that moved it" width="80%">
 </p>
 
 ## About
 
-In its first days, dengue looks like many other fevers, and a lab test is not always close by. This site presents a study in which 1,018 patients tested for dengue at Dhaka Medical College Hospital answered 22 questions about their illness. Five models were trained on these answers to estimate the chance of dengue without a blood test.
+In its first days, dengue looks like many other fevers. This site presents a study in which 1,018 patients tested for dengue at Dhaka Medical College Hospital (630 positive ward inpatients and 388 negative outpatients) answered 22 questions about their illness. All of them were interviewed after their test result was known. Five models were trained to separate the two groups from these answers alone, so the scores do not show accuracy before a test.
 
-The site covers the problem, what the study does differently, the method, the results and the open data, and ends with **Check dengue**, a five-step form that runs the trained neural network.
+The site covers the problem, what the study does differently, the method, the results and the open data, and ends with a **Model demo**, a five-step form that runs the trained neural network.
 
-> **Research tool, not a diagnosis.** The model was trained on one hospital's data and has not been tested on new patients elsewhere.
+> **Research demo, not a diagnosis.** The demo cannot tell anyone whether they have dengue. The model learned from patients at one hospital who already knew their result, and it has not been tested on new patients.
 
 ## Features
 
 | | |
 |---|---|
 | **In-browser model** | The trained ANN (56 inputs → 32 ReLU units → 1 output) and its preprocessing are embedded in `index.html`. Predictions match scikit-learn to within 1e-9. |
-| **Five-step check** | Wizard with a progress bar, per-step validation, Back / Next / Start over, and Enter to continue. |
-| **Explained result** | Ring gauge with the estimated chance, plus the four answers that moved the estimate most compared with a typical patient. |
-| **Example patients** | Two real held-out responses (one positive, one negative) fill the form in one click. |
+| **Five-step demo** | Wizard with a progress bar, per-step validation, Back / Next / Start over, and Enter to continue. |
+| **Explained result** | Ring gauge with a model score from 0 to 100, plus the four answers that moved it most compared with a typical patient. The score is not shown as a probability because the ANN is overconfident. |
+| **Examples** | Two anonymous held-out records from the open dataset (one positive, one negative) fill the form in one click. |
 | **Bilingual labels** | Every question shows English with a Bangla translation. |
 | **Light and dark mode** | Follows the device setting, with a toggle that is remembered. |
 | **Navigation** | Floating tab bar that stays on top, with a sliding highlight on the current section and a reading-progress line. |
@@ -74,7 +74,7 @@ The scikit-learn pipeline is reproduced step by step in JavaScript:
 
 1. **Numeric answers** (age, fever days, temperature, pain ratings, vomiting): missing values are filled with the training median, a missing-temperature flag is added, and each value is standardised.
 2. **Categorical answers** (gender, district, area, yes/no questions): one-hot encoded with the training categories. Districts outside the 18 seen in training become all zeros, as in scikit-learn.
-3. **Network:** one hidden layer of 32 ReLU units and a logistic output. A result of 50% or more is labelled *Dengue likely*.
+3. **Network:** one hidden layer of 32 ReLU units and a logistic output. A score of 50 or more is labelled *Closer to the positive group*.
 
 ## Project structure
 
@@ -123,7 +123,7 @@ The script checks that:
 
 - the embedded model matches scikit-learn on 200 reference responses;
 - every in-page link works and the tab bar stays on top with the right tab active;
-- the five-step check validates input and shows a result, including the example patients, Start over and the theme setting;
+- the five-step demo validates input and shows a result, including the two examples, Start over and the theme setting;
 - there is no sideways scrolling and no axe-core violation (WCAG 2.1 AA and best practice) at 1440, 1024, 768, 390 and 360 px in light and dark mode.
 
 ## Updating the model
@@ -144,7 +144,10 @@ This rewrites the `MODEL` line in `index.html`. Run the tests again afterwards. 
 ## Limitations
 
 - Data come from one hospital and one season; most patients were male and from urban areas.
-- Patients already knew their test result when interviewed, so recall may affect some answers.
+- All patients already knew their test result when interviewed, so recall may have shaped their answers.
+- Positive patients were ward inpatients and negative patients were outpatients, so part of the difference may reflect severity and care setting.
+- Outpatients reported their own test results, and the type of test was not recorded.
+- The ANN probabilities are too extreme and would need recalibration before any use.
 - The model has not been tested on new patients at other hospitals.
 
 ## License

@@ -18,7 +18,7 @@ A one-page website that explains the study and shows how the trained model respo
 
 ![Accessibility](https://img.shields.io/badge/WCAG_2.1-AA-2563A8?style=for-the-badge)
 ![Dependencies](https://img.shields.io/badge/runtime_dependencies-0-2E7D32?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-33%2F33_passing-2E7D32?style=for-the-badge&logo=playwright&logoColor=white)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Niazul11/dengue-ml-website/ci.yml?branch=main&style=for-the-badge&label=33%20tests)](https://github.com/Niazul11/dengue-ml-website/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-555555?style=for-the-badge)
 
 </div>

@@ -2,11 +2,11 @@
 
 # Dengue ML
 
-**Symptom-based early detection of dengue: an open study from Bangladesh**
+**An open study of 1,018 patients tested for dengue in Bangladesh**
 
 A one-page website that explains the study and shows how the trained model responds to a set of answers. The model runs entirely in the browser.
 
-[![Live site](https://img.shields.io/badge/Live_site-Visit_site-0E7C7B?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://dengue-ml-website.vercel.app)
+[![Live site](https://img.shields.io/badge/Live_site-Visit_site-0E7C7B?style=for-the-badge&logo=cloudflare&logoColor=white&labelColor=555555)](https://dengue-ml.pages.dev)
 [![Code](https://img.shields.io/badge/Model_code-dengue--symptom--ml-181717?style=for-the-badge&logo=github&logoColor=white&labelColor=555555)](https://github.com/Niazul11/dengue-symptom-ml)
 [![Dataset](https://img.shields.io/badge/Dataset-Mendeley_Data-9B4F96?style=for-the-badge&logo=mendeley&logoColor=white&labelColor=555555)](https://doi.org/10.17632/t2h5528tc4.1)
 
@@ -14,11 +14,11 @@ A one-page website that explains the study and shows how the trained model respo
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-hosting-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-hosting-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white)
 
 ![Accessibility](https://img.shields.io/badge/WCAG_2.1-AA-2563A8?style=for-the-badge)
 ![Dependencies](https://img.shields.io/badge/runtime_dependencies-0-2E7D32?style=for-the-badge)
-[![Tests](https://img.shields.io/github/actions/workflow/status/Niazul11/dengue-ml-website/ci.yml?branch=main&style=for-the-badge&label=33%20tests)](https://github.com/Niazul11/dengue-ml-website/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Niazul11/dengue-ml-website/ci.yml?branch=main&style=for-the-badge&label=36%20tests)](https://github.com/Niazul11/dengue-ml-website/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-555555?style=for-the-badge)
 
 </div>
@@ -26,8 +26,8 @@ A one-page website that explains the study and shows how the trained model respo
 ---
 
 <p align="center">
-  <img src="assets/preview-light.png" alt="Home section in light mode" width="49%">
-  <img src="assets/preview-dark.png" alt="Home section in dark mode" width="49%">
+  <img src="assets/preview-light.png" alt="Dot chart of 1,018 patients by highest temperature, light mode" width="49%">
+  <img src="assets/preview-dark.png" alt="The same dot chart in dark mode" width="49%">
 </p>
 <p align="center">
   <img src="assets/preview-check.png" alt="Five-step model demo showing the model score and the answers that moved it" width="80%">
@@ -37,7 +37,7 @@ A one-page website that explains the study and shows how the trained model respo
 
 In its first days, dengue looks like many other fevers. This site presents a study in which 1,018 patients tested for dengue at Dhaka Medical College Hospital (630 positive ward inpatients and 388 negative outpatients) answered 22 questions about their illness. All of them were interviewed after their test result was known. Five models were trained to separate the two groups from these answers alone, so the scores do not show accuracy before a test.
 
-The site covers the problem, what the study does differently, the method, the results and the open data, and ends with a **Model demo**, a five-step form that runs the trained neural network.
+The site opens with a short summary and a dot chart where every dot is one patient. It then covers the background, earlier studies, the method, the results and the open data, and ends with a **Model demo**, a five-step form that runs the trained neural network.
 
 > **Research demo, not a diagnosis.** The demo cannot tell anyone whether they have dengue. The model learned from patients at one hospital who already knew their result, and it has not been tested on new patients.
 
@@ -47,12 +47,13 @@ The site covers the problem, what the study does differently, the method, the re
 |---|---|
 | **In-browser model** | The trained ANN (56 inputs → 32 ReLU units → 1 output) and its preprocessing are embedded in `index.html`. Predictions match scikit-learn to within 1e-9. |
 | **Five-step demo** | Wizard with a progress bar, per-step validation, Back / Next / Start over, and Enter to continue. |
-| **Explained result** | Ring gauge with a model score from 0 to 100, plus the four answers that moved it most compared with a typical patient. The score is not shown as a probability because the ANN is overconfident. |
+| **Explained result** | A scale with a model score from 0 to 100, plus the four answers that moved it most compared with a typical patient. The score is not shown as a probability because the ANN is overconfident. |
 | **Examples** | Two anonymous held-out records from the open dataset (one positive, one negative) fill the form in one click. |
 | **Bilingual labels** | Every question shows English with a Bangla translation. |
 | **Light and dark mode** | Follows the device setting, with a toggle that is remembered. |
-| **Navigation** | Floating tab bar that stays on top, with a sliding highlight on the current section and a reading-progress line. |
-| **Charts and tables** | Model comparison, confusion matrix, reliability (AUC) bars, SHAP ranking and a 1,018-dot overview, all in plain HTML and SVG. |
+| **Navigation** | Menu bar that stays on top and marks the current section. |
+| **Patient dots** | 1,018 dots, one per patient, regroup by temperature, headache, muscle pain, appetite or fatigue. The same numbers are available as a table. |
+| **Charts and tables** | Model comparison, the 198 test patients as dots, AUC bars and SHAP ranking, without a chart library. |
 | **Accessible** | Keyboard-friendly, screen-reader labels, live result updates and reduced-motion support. Audited with axe-core at five widths in both themes. |
 | **Private by design** | No server, no cookies, no analytics. Nothing entered in the form leaves the browser. |
 
@@ -60,13 +61,13 @@ The site covers the problem, what the study does differently, the method, the re
 
 | Layer | Used |
 |---|---|
-| Page | HTML5, CSS3 (custom properties, grid, `color-mix`), vanilla JavaScript |
-| Fonts | Plus Jakarta Sans, Inter and Hind Siliguri (Google Fonts) |
+| Page | HTML5, CSS3 (custom properties, grid), canvas, vanilla JavaScript |
+| Fonts | Schibsted Grotesk and Hind Siliguri, served from `fonts/` (SIL Open Font License) |
 | Model | Multilayer perceptron trained with scikit-learn 1.7.2, exported to JSON by `tools/export_model.py` |
-| Hosting | Vercel (static, with security headers in `vercel.json`) |
+| Hosting | Cloudflare Pages (static, with security headers in `_headers`) |
 | Testing | Playwright (Python) and axe-core |
 
-No build step and no runtime libraries: the whole site is one `index.html` file of about 85 KB.
+No build step and no runtime libraries: the whole site is one `index.html` file of about 90 KB plus its fonts.
 
 ## How the model runs in the browser
 
@@ -81,7 +82,9 @@ The scikit-learn pipeline is reproduced step by step in JavaScript:
 ```
 .
 ├── index.html                      # the whole site, with the model embedded
-├── vercel.json                     # static hosting settings and security headers
+├── fonts/                          # the two fonts and their licenses
+├── _headers                        # security headers on Cloudflare Pages
+├── vercel.json                     # the same headers on Vercel
 ├── assets/                         # screenshots used in this README
 ├── tools/
 │   └── export_model.py             # re-embeds a trained ANN into index.html
@@ -102,13 +105,9 @@ python -m http.server 8000
 # then open http://localhost:8000
 ```
 
-## Deploy on Vercel
+## Deploy
 
-1. Push this repository to GitHub.
-2. On [vercel.com](https://vercel.com), choose **Add New → Project** and import the repository.
-3. Keep the defaults (no framework, no build command) and press **Deploy**.
-
-Every push to the main branch redeploys the site.
+Upload `index.html`, `_headers` and `fonts/` to a Cloudflare Pages project. There is no build command.
 
 ## Tests
 
@@ -122,7 +121,8 @@ python tests/test_site.py
 The script checks that:
 
 - the embedded model matches scikit-learn on 200 reference responses;
-- every in-page link works and the tab bar stays on top with the right tab active;
+- the dots add up to 630 positive and 388 negative patients;
+- every in-page link works and the menu stays on top with the right section marked;
 - the five-step demo validates input and shows a result, including the two examples, Start over and the theme setting;
 - there is no sideways scrolling and no axe-core violation (WCAG 2.1 AA and best practice) at 1440, 1024, 768, 390 and 360 px in light and dark mode.
 

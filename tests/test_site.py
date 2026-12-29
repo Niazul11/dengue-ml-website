@@ -5,12 +5,15 @@ theme, layout at five widths, and an axe-core accessibility audit.
 
 Setup (once):
     pip install playwright && python -m playwright install chromium
-    npm install --prefix tests axe-core@4
+    npm install --prefix tests
 Run:
     python tests/test_site.py
+
+Set BROWSER_CHANNEL=msedge or chrome to use an installed browser instead.
 """
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -29,7 +32,7 @@ def check(name, ok, info=""):
 
 async def main():
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        browser = await p.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL"))
         ctx = await browser.new_context(viewport={"width": 1280, "height": 850})
         page = await ctx.new_page()
         errors = []
@@ -48,21 +51,25 @@ async def main():
         check("In-page links have targets", not missing, str(missing))
         check("64 districts listed", await page.evaluate("document.querySelectorAll('#district option').length-1") == 64)
 
-        for sec, name in [("dengue", "Dengue"), ("work", "Our work"), ("results", "Results"), ("check", "Model demo")]:
+        check("Dots add up to 630 positive and 388 negative patients", await page.evaluate(
+            "Dots.Q.every(q=>q.n.reduce((a,c)=>a+c[0],0)===630&&q.n.reduce((a,c)=>a+c[1],0)===388)"))
+
+        for sec, name in [("dengue", "Background"), ("work", "Earlier studies"), ("method", "Method"),
+                          ("results", "Results"), ("data", "Data"), ("check", "Model demo")]:
             await page.evaluate(f"document.documentElement.style.scrollBehavior='auto';"
                                 f"document.getElementById('{sec}').scrollIntoView();dispatchEvent(new Event('scroll'))")
             await page.wait_for_timeout(450)
-            top = await page.evaluate("document.querySelector('.tabs').getBoundingClientRect().top")
+            top = await page.evaluate("document.querySelector('.tabs').closest('.top').getBoundingClientRect().top")
             cur = await page.evaluate("[...document.querySelectorAll('.tabs a[aria-current=true]')].map(a=>a.textContent)")
-            check(f"Tab bar on top, active tab at #{sec}", abs(top - 14) < 2 and cur == [name], f"top={top} active={cur}")
+            check(f"Tab bar on top, active tab at #{sec}", abs(top) < 2 and cur == [name], f"top={top} active={cur}")
 
         await page.click("#next")
         check("Step 1 blocks empty required fields",
               await page.evaluate("document.querySelectorAll('[aria-invalid=true]').length") == 4)
         await page.fill("#age", "30")
-        await page.click("text=Female")
+        await page.check('input[name=gender][value=female]')
         await page.select_option("#district", "Sylhet")
-        await page.click('label:has-text("Rural")')
+        await page.check('input[name=area_type][value=rural]')
         for _ in range(2):
             await page.click("#next")
         await page.click("#next")
@@ -95,7 +102,7 @@ async def main():
                 page = await ctx.new_page()
                 await page.goto(URL)
                 await page.wait_for_timeout(400)
-                await page.evaluate("document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'))")
+                await page.evaluate("document.querySelectorAll('.wait').forEach(e=>e.classList.remove('wait'))")
                 await page.click('[data-ex="0"]')
                 await page.wait_for_timeout(1200)
                 sw = await page.evaluate("document.documentElement.scrollWidth")
